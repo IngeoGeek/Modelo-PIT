@@ -1,8 +1,8 @@
-import { loadAll, fmt } from './data.js?v=20261213b';
-import { PitScene } from './scene.js?v=20261213b';
-import { UI } from './ui.js?v=20261213b';
-import { Tools } from './tools.js?v=20261213b';
-import { Flight } from './flight.js?v=20261213b';
+import { loadAll, fmt } from './data.js?v=20261213c';
+import { PitScene } from './scene.js?v=20261213c';
+import { UI } from './ui.js?v=20261213c';
+import { Tools } from './tools.js?v=20261213c';
+import { Flight } from './flight.js?v=20261213c';
 
 const $ = (s) => document.querySelector(s);
 
@@ -65,6 +65,15 @@ async function main() {
   tools.onEscape = () => { if (flight.active) { flight.stop(); return true; } return false; };
   S.renderer.domElement.addEventListener('pointerdown', () => { if (flight.active && !flight.paused) flight.togglePause(); });
 
+  // modo promocional: sin marca, sin ubicación ni coordenadas
+  const promo = new URLSearchParams(location.search).has('promo');
+  if (promo) {
+    document.body.classList.add('promo');
+    document.querySelector('.titles h1').textContent = 'Portal de planeamiento minero · Pit A';
+    document.querySelector('.titles p').textContent = 'Diseño, mantos de carbón y secuencia de explotación a cielo abierto';
+    ui.layerDefaults.titulo = false; ui.layerDefaults.predio = false;
+    for (const k of ['titulo', 'predio']) { const i = document.querySelector(`#layers input[data-k="${k}"]`); if (i) i.checked = false; }
+  }
   // estados iniciales de capas
   for (const [k, v] of Object.entries(ui.layerDefaults)) ui.h.onLayer(k, v);
   setState(6, false);

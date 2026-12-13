@@ -2,9 +2,9 @@
 import * as THREE from 'three';
 import { Line2 } from 'three/addons/lines/Line2.js';
 import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
-import { fmt } from './data.js?v=20261213b';
-import { icon } from './icons.js?v=20261213b';
-import { SEAM_ORDER } from './scene.js?v=20261213b';
+import { fmt } from './data.js?v=20261213c';
+import { icon } from './icons.js?v=20261213c';
+import { SEAM_ORDER } from './scene.js?v=20261213c';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -375,7 +375,7 @@ export class Tools {
       title = `Volumen excavado en el mes ${q.mes}`; sw = M.meses_color[q.mes];
       rows = [['Volumen del sólido', fmt.n0(q.total) + ' m³'], ['Estéril', fmt.n0(q.esteril) + ' m³'], ['Carbón rentable', fmt.n0(q.carbon_t) + ' t'],
         ['Relación del mes', q.rd == null ? '–' : fmt.n2(q.rd) + ' m³/t'], ['Mantos < 0,55 m (estéril)', fmt.n0(q.no_rentable_t) + ' t'],
-        ['Plano de secuencia', `${fmt.n0(q.plano_total)} m³ · ${fmt.n0(q.plano_t)} t`]];
+        ['Superficie reconstruida', `${fmt.n0(q.plano_total)} m³ · ${fmt.n0(q.plano_t)} t`]];
       this.sel = { restore: this.highlight(o) };
     } else if (hit.kind === 'carbon_mes') {
       const q = M.secuencia[o.userData.mes - 1], v = q.mantos[o.userData.id] || {};

@@ -50,15 +50,15 @@
   "secuencia_fecha": "13 dic. 2026"
  },
  "resumen": {
-  "excavacion_m3": 240009,
-  "carbon_m3": 16990,
-  "carbon_t": 22597,
-  "esteril_m3": 223019,
-  "rd": 9.87,
+  "excavacion_m3": 241916,
+  "carbon_m3": 16994,
+  "carbon_t": 22603,
+  "esteril_m3": 224922,
+  "rd": 9.95,
   "limite": 18.5,
-  "recuperable_t": 20337,
+  "recuperable_t": 20343,
   "eficiencia": 0.9,
-  "rd_rec": 10.97,
+  "rd_rec": 11.06,
   "densidad": 1.33,
   "esponjamiento": 1.3,
   "esteril_suelto_m3": 290000.0,
@@ -129,8 +129,8 @@
    "explotable": true,
    "color": "#1E3A8A",
    "color_surpac": "azul oscuro",
-   "en_pit_m3": 3209,
-   "en_pit_t": 4268,
+   "en_pit_m3": 3198,
+   "en_pit_t": 4253,
    "en_pit_t_todo": 4268
   },
   {
@@ -139,8 +139,8 @@
    "explotable": true,
    "color": "#0F766E",
    "color_surpac": "verde azulado",
-   "en_pit_m3": 4318,
-   "en_pit_t": 5743,
+   "en_pit_m3": 4325,
+   "en_pit_t": 5753,
    "en_pit_t_todo": 5743
   },
   {
@@ -149,7 +149,7 @@
    "explotable": false,
    "color": "#2F6B2F",
    "color_surpac": "verde oscuro",
-   "en_pit_m3": 1278,
+   "en_pit_m3": 1279,
    "en_pit_t": null,
    "en_pit_t_todo": 1699
   },
@@ -159,8 +159,8 @@
    "explotable": true,
    "color": "#6D28D9",
    "color_surpac": "morado",
-   "en_pit_m3": 9464,
-   "en_pit_t": 12586,
+   "en_pit_m3": 9471,
+   "en_pit_t": 12596,
    "en_pit_t_todo": 12586
   },
   {
@@ -169,7 +169,7 @@
    "explotable": false,
    "color": "#B98900",
    "color_surpac": "amarillo",
-   "en_pit_m3": 454,
+   "en_pit_m3": 456,
    "en_pit_t": null,
    "en_pit_t_todo": 605
   },
@@ -179,7 +179,7 @@
    "explotable": false,
    "color": "#C026D3",
    "color_surpac": "magenta",
-   "en_pit_m3": 198,
+   "en_pit_m3": 199,
    "en_pit_t": null,
    "en_pit_t_todo": 264
   },
@@ -817,43 +817,43 @@
  "bancos": [
   [
    "Superficie – 200",
-   84095,
+   85189,
    1074,
    1050,
    2182,
    5725,
-   79790,
-   13.9
+   80884,
+   14.1
   ],
   [
    "200 – 190",
-   93160,
+   92560,
    1478,
    1482,
    3143,
    8114,
-   87059,
+   86459,
    10.7
   ],
   [
    "190 – 180",
-   45853,
+   45493,
    627,
    1088,
    2441,
    5525,
-   41699,
+   41339,
    7.5
   ],
   [
    "180 – 170",
-   16901,
+   16767,
    31,
    700,
    1701,
    3233,
-   14470,
-   4.5
+   14336,
+   4.4
   ]
  ],
  "profundidad": [
@@ -903,237 +903,229 @@
  "secuencia": [
   {
    "mes": 1,
-   "nombre": "Preestriping",
-   "esteril": 29996,
+   "nombre": "Descapote",
+   "esteril": 42080,
    "carbon_t": 0,
    "carbon_m3": 0,
-   "total": 29996,
+   "total": 42080,
    "rd": null,
    "acum_t": 0,
-   "acum_exc": 29996,
-   "acum_est": 29996,
+   "acum_exc": 42080,
+   "acum_est": 42080,
    "rd_acum": null,
-   "no_rentable_t": 194,
-   "plano_total": 30000,
-   "plano_t": 0,
+   "no_rentable_t": 532,
+   "plano_total": 42084,
+   "plano_t": 10,
    "mantos": {
     "M109": {
-     "m3": 99.6,
-     "t": 132
+     "m3": 224.0,
+     "t": 298
     },
     "M110": {
-     "m3": 46.6,
-     "t": 62
+     "m3": 175.8,
+     "t": 234
     }
    },
-   "texto": "Preestriping del respaldo alto en el sector suroeste, por encima del techo del M100 más 0,5 m y sobre la cota 190. Sin producción de carbón."
+   "texto": "Descapote del banco 206–200 desde la salida de la rampa (SE) hasta el techo del M100, sin carbón. Se abre la boca de la rampa."
   },
   {
    "mes": 2,
    "nombre": "Primer carbón",
-   "esteril": 7446,
-   "carbon_t": 2980,
-   "carbon_m3": 2240,
-   "total": 9686,
-   "rd": 2.5,
-   "acum_t": 2980,
-   "acum_exc": 39682,
-   "acum_est": 37442,
-   "rd_acum": 12.6,
-   "no_rentable_t": 199,
-   "plano_total": 10744,
-   "plano_t": 3000,
+   "esteril": 14483,
+   "carbon_t": 3000,
+   "carbon_m3": 2256,
+   "total": 16739,
+   "rd": 4.8,
+   "acum_t": 3000,
+   "acum_exc": 58819,
+   "acum_est": 56563,
+   "rd_acum": 18.9,
+   "no_rentable_t": 317,
+   "plano_total": 16712,
+   "plano_t": 2916,
    "mantos": {
     "M80": {
-     "m3": 444.5,
-     "t": 591
+     "m3": 276.2,
+     "t": 367
     },
     "M90": {
-     "m3": 493.5,
-     "t": 656
-    },
-    "M95": {
-     "m3": 149.3,
-     "t": 199
+     "m3": 563.3,
+     "t": 749
     },
     "M100": {
-     "m3": 1302.4,
-     "t": 1732
+     "m3": 1416.5,
+     "t": 1884
+    },
+    "M95": {
+     "m3": 179.2,
+     "t": 238
+    },
+    "M109": {
+     "m3": 43.1,
+     "t": 57
+    },
+    "M110": {
+     "m3": 15.9,
+     "t": 21
     }
    },
-   "texto": "Se extrae el carbón del sector ya descubierto con un frente inclinado a 35°: la relación del mes baja a 2,5 m³/t."
+   "texto": "Banco 206–200 sobre los mantos (inicio de producción), avanzando de SE a NW desde la plataforma 200 del mes 1."
   },
   {
    "mes": 3,
-   "nombre": "Avance al NE",
-   "esteril": 44741,
-   "carbon_t": 4996,
-   "carbon_m3": 3756,
-   "total": 48498,
-   "rd": 8.96,
-   "acum_t": 7976,
-   "acum_exc": 88180,
-   "acum_est": 82183,
-   "rd_acum": 10.3,
-   "no_rentable_t": 540,
-   "plano_total": 54092,
-   "plano_t": 5000,
+   "nombre": "Rampa 200–190",
+   "esteril": 38615,
+   "carbon_t": 5000,
+   "carbon_m3": 3759,
+   "total": 42374,
+   "rd": 7.7,
+   "acum_t": 8000,
+   "acum_exc": 101193,
+   "acum_est": 95178,
+   "rd_acum": 11.9,
+   "no_rentable_t": 359,
+   "plano_total": 42926,
+   "plano_t": 5054,
    "mantos": {
     "M80": {
-     "m3": 919.0,
-     "t": 1222
+     "m3": 1244.3,
+     "t": 1655
     },
     "M90": {
-     "m3": 940.3,
+     "m3": 940.8,
      "t": 1251
     },
-    "M95": {
-     "m3": 268.5,
-     "t": 357
-    },
     "M100": {
-     "m3": 1897.1,
-     "t": 2523
+     "m3": 1573.9,
+     "t": 2094
+    },
+    "M95": {
+     "m3": 243.1,
+     "t": 323
     },
     "M109": {
-     "m3": 100.6,
-     "t": 134
+     "m3": 19.3,
+     "t": 26
     },
     "M110": {
-     "m3": 37.1,
-     "t": 49
+     "m3": 7.2,
+     "t": 10
     }
    },
-   "texto": "El frente avanza de suroeste a noreste a lo largo del rumbo (az. 33°) hasta completar 8.000 t acumuladas. Se abren los bancos superiores de la pared de techo."
+   "texto": "Se termina el banco 206–200 y se excava la rampa final 200–190 como corte de acceso (lados E y N); se abre el banco 200–190 desde su pie (N)."
   },
   {
    "mes": 4,
-   "nombre": "Avance al NE",
-   "esteril": 52516,
-   "carbon_t": 4996,
-   "carbon_m3": 3757,
-   "total": 56273,
-   "rd": 10.51,
-   "acum_t": 12972,
-   "acum_exc": 144453,
-   "acum_est": 134699,
-   "rd_acum": 10.4,
-   "no_rentable_t": 582,
-   "plano_total": 59435,
-   "plano_t": 5000,
+   "nombre": "Banco 200–190",
+   "esteril": 61894,
+   "carbon_t": 5000,
+   "carbon_m3": 3759,
+   "total": 65653,
+   "rd": 12.4,
+   "acum_t": 13000,
+   "acum_exc": 166846,
+   "acum_est": 157072,
+   "rd_acum": 12.1,
+   "no_rentable_t": 518,
+   "plano_total": 65258,
+   "plano_t": 5021,
    "mantos": {
     "M80": {
-     "m3": 735.0,
-     "t": 978
+     "m3": 951.9,
+     "t": 1266
     },
     "M90": {
-     "m3": 962.1,
-     "t": 1280
-    },
-    "M95": {
-     "m3": 284.4,
-     "t": 378
+     "m3": 906.3,
+     "t": 1205
     },
     "M100": {
-     "m3": 2059.6,
-     "t": 2739
+     "m3": 1900.8,
+     "t": 2529
+    },
+    "M95": {
+     "m3": 257.1,
+     "t": 342
     },
     "M109": {
-     "m3": 112.2,
-     "t": 149
-    },
-    "M110": {
-     "m3": 41.1,
-     "t": 55
+     "m3": 132.3,
+     "t": 176
     }
    },
-   "texto": "Continúa el avance a lo largo del rumbo hasta 13.000 t acumuladas y se profundiza hacia la cota 180."
+   "texto": "Banco 200–190 avanzando desde el pie de la rampa (N) hacia el S."
   },
   {
    "mes": 5,
-   "nombre": "Profundización",
-   "esteril": 47902,
-   "carbon_t": 4995,
-   "carbon_m3": 3756,
-   "total": 51657,
-   "rd": 9.59,
-   "acum_t": 17967,
-   "acum_exc": 196110,
-   "acum_est": 182601,
-   "rd_acum": 10.2,
-   "no_rentable_t": 556,
-   "plano_total": 54510,
-   "plano_t": 5000,
+   "nombre": "Banco 190–180",
+   "esteril": 41248,
+   "carbon_t": 5000,
+   "carbon_m3": 3759,
+   "total": 45007,
+   "rd": 8.2,
+   "acum_t": 18000,
+   "acum_exc": 211853,
+   "acum_est": 198320,
+   "rd_acum": 11.0,
+   "no_rentable_t": 431,
+   "plano_total": 45177,
+   "plano_t": 4976,
    "mantos": {
     "M80": {
-     "m3": 647.9,
-     "t": 862
+     "m3": 615.9,
+     "t": 819
     },
     "M90": {
-     "m3": 1060.2,
-     "t": 1410
-    },
-    "M95": {
-     "m3": 293.0,
-     "t": 390
+     "m3": 961.8,
+     "t": 1279
     },
     "M100": {
-     "m3": 2047.6,
-     "t": 2723
+     "m3": 2181.3,
+     "t": 2902
+    },
+    "M95": {
+     "m3": 286.6,
+     "t": 381
     },
     "M109": {
-     "m3": 86.1,
-     "t": 115
-    },
-    "M110": {
-     "m3": 39.2,
-     "t": 52
+     "m3": 37.2,
+     "t": 49
     }
    },
-   "texto": "El frente llega al fondo de la cota 170 en el sector central; 18.000 t acumuladas."
+   "texto": "Se termina el banco 200–190, se excava la rampa final 190–180 (lado W) y se abre el banco 190–180 desde su pie (SW)."
   },
   {
    "mes": 6,
    "nombre": "Pit final",
-   "esteril": 40418,
-   "carbon_t": 4630,
-   "carbon_m3": 3481,
-   "total": 43899,
-   "rd": 8.73,
-   "acum_t": 22597,
-   "acum_exc": 240009,
-   "acum_est": 223019,
-   "rd_acum": 9.9,
-   "no_rentable_t": 496,
-   "plano_total": 33473,
-   "plano_t": 3704,
+   "esteril": 26602,
+   "carbon_t": 4603,
+   "carbon_m3": 3461,
+   "total": 30063,
+   "rd": 5.8,
+   "acum_t": 22603,
+   "acum_exc": 241916,
+   "acum_est": 224922,
+   "rd_acum": 10.0,
+   "no_rentable_t": 417,
+   "plano_total": 30283,
+   "plano_t": 4598,
    "mantos": {
     "M80": {
-     "m3": 462.4,
-     "t": 615
+     "m3": 109.5,
+     "t": 146
     },
     "M90": {
-     "m3": 861.5,
-     "t": 1146
-    },
-    "M95": {
-     "m3": 282.3,
-     "t": 375
+     "m3": 953.0,
+     "t": 1267
     },
     "M100": {
-     "m3": 2157.2,
-     "t": 2869
+     "m3": 2398.5,
+     "t": 3190
     },
-    "M109": {
-     "m3": 56.0,
-     "t": 75
-    },
-    "M110": {
-     "m3": 34.3,
-     "t": 46
+    "M95": {
+     "m3": 313.3,
+     "t": 417
     }
    },
-   "texto": "Se extrae el resto del pit y se alcanza el fondo final en la cota 170. Relación acumulada 9,9 m³/t."
+   "texto": "Se termina el banco 190–180; el banco 180–170 se baja con rampa temporal de una vía desde el pie de la rampa (180, SW) y se retira en retroceso. Pit final."
   }
  ],
  "meses_color": [
@@ -1185,16 +1177,16 @@
  },
  "supuestos": [
   "Espesores de los intervalos de PAD 1 en la sección L-0, corregidos a espesor real con 45° (M80 1,07 m; M90 1,01 m; M100 1,95 m). Espesor mínimo explotable 0,55 m: M95, M109 y M110 se cuentan como estéril.",
-  "Cifras del visor tomadas de los sólidos de la secuencia en alta definición: 240.009 m³ y 22.597 t. El informe de diciembre (malla de 1 m) daba 242.254 m³ y 21.704 t; el carbón sube porque la malla de 2 m del modelo anterior recortaba de más la franja del afloramiento.",
+  "Cifras del visor tomadas de la tabla de la secuencia mensual de los planos (13 dic. 2026. malla de 0.25 m entre el pit final suavizado y los mantos en alta definición): 241.916 m³ y 22.603 t. La versión anterior, con los sólidos de Surpac de la secuencia por franjas, daba 240.009 m³ y 22.597 t; el informe de diciembre (malla de 1 m), 242.254 m³ y 21.704 t.",
   "Toneladas in situ con densidad 1,33 t/m³; recuperable con eficiencia del 90 %.",
   "El modelo de superficie del vuelo incluye las copas de los árboles (5 a 6 m); en el área del Pit A el terreno es plano y el efecto es menor.",
   "Geotecnia con parámetros típicos de rocas sedimentarias asociadas a carbón; no hay ensayos de laboratorio del sector.",
   "Si el M100 tuviera 0,53 m (PTO nov-2024) quedaría como estéril: 9.749 t y 24,1 m³/t, por encima del límite. Confirmar su espesor antes de profundizar por debajo de la cota 190.",
   "El 74 % del Pit A queda dentro del polígono del Tajo 1 del PTO; el 26 % restante, dentro del título, la licencia y el área operativa.",
-  "El Pit A cubre los meses 1 a 6 (22.597 t). Para las 88.000 t del año 1 faltan unas 65.400 t de otros frentes.",
+  "El Pit A cubre los meses 1 a 6 (22.603 t). Para las 88.000 t del año 1 faltan unas 65.400 t de otros frentes.",
   "Botadero de unos 290.000 m³ sueltos al sureste del pit, dentro del área operativa."
  ],
- "nota_secuencia": "Las superficies de fin de mes, los sólidos de avance y el carbón de cada mes son los de Surpac (versión de alta definición del 13 dic. 2026, malla de 0,25 m). Regla de los planos de secuencia: mes 1 preestriping del respaldo alto sobre la cota 190; meses 2 a 6, frente inclinado 35° que avanza de SW a NE por el rumbo (az. 33°), cortado donde el carbón rentable acumulado llega a 3.000 / 8.000 / 13.000 / 18.000 t; el resto del pit en el mes 6.",
+ "nota_secuencia": "Secuencia de los planos mensuales del 13 dic. 2026 (Pit A, año 1, meses 1 a 6): explotación por bancos de arriba hacia abajo (206–200, 200–190, 190–180, 180–170); cada banco se abre excavando el tramo de la rampa final que lo atraviesa como corte de acceso. Las cifras son las de la tabla de los planos. Las superficies de fin de mes se reconstruyeron en el visor con las curvas de 2 m y los polígonos de avance de cada plano (malla de 0,5 m) y reproducen los volúmenes de la tabla con diferencias menores al 1,5 % por mes; el carbón de cada manto por mes sale de esa reconstrucción, ajustado al total de la tabla.",
  "mantos_tex": {
   "x0": 1031840.0,
   "y0": 1207630.0,

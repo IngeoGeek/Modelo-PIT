@@ -8,7 +8,7 @@ import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
-import { decodeGrid } from './data.js?v=20261213b';
+import { decodeGrid } from './data.js?v=20261213c';
 
 export const SEAM_ORDER = ['M80', 'M90', 'M95', 'M100', 'M109', 'M110', 'M115', 'M116', 'M117', 'M118', 'M119', 'M120'];
 
@@ -328,8 +328,19 @@ diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.10, 0.13, 0.16), cm);`);
   }
 
   syncMonthSolids() {
-    for (const g of [this.avance, this.carbonMes]) g?.children.forEach((o) => (o.visible = o.userData.mes === this.state));
+    for (const g of [this.avance, this.carbonMes, this.rampaMes]) g?.children.forEach((o) => (o.visible = o.userData.mes === this.state));
     this.dirty = true;
+  }
+
+  // para filmar: mezcla fija entre dos estados, sin animación
+  setBlend(a, b, t) {
+    if (this._anim) { cancelAnimationFrame(this._anim); this._anim = null; }
+    const A = this.ZP[a], B = this.ZP[b], pos = this.meshP.geometry.attributes.position.array;
+    if (this.state !== b) { this.state = b; this.updatePitAttributes(b); }
+    for (let k = 0; k < A.length; k++) { const z = A[k] + (B[k] - A[k]) * t; this.curZ[k] = z; pos[3 * k + 1] = z; }
+    this.meshP.geometry.attributes.position.needsUpdate = true;
+    this.gridNormals(this.meshP.geometry, this.gP, this.curZ);
+    if (t >= 1) this.afterState(); else this.dirty = true;
   }
 
   afterState() {
@@ -538,6 +549,15 @@ diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.10, 0.13, 0.16), cm);`);
       mg.add(ln); this.drapeSets.push(ln);
     }
     this.scene.add(mg); this.layers.meses = mg; mg.visible = false;
+
+    // rampa en operación al cierre de cada mes (3D, de los planos); solo la del mes elegido
+    const rg = new THREE.Group();
+    for (const s of L.rampa_mes || []) {
+      const ln = this.line(this.flatToVecs(s.p), this.lineMaterial(0x7a3612, 3.0, { dashed: true, dash: 4, gap: 2.5 }));
+      ln.userData = { mes: s.m }; ln.renderOrder = 7;
+      rg.add(ln);
+    }
+    this.scene.add(rg); this.layers.rampa_mes = rg; this.rampaMes = rg;
 
     // secciones A–A′ y B–B′ de los planos
     const sg = new THREE.Group();

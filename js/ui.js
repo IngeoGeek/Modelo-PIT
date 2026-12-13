@@ -1,6 +1,6 @@
 // Paneles: secuencia, capas, volúmenes, gráficas, línea de tiempo y diálogo de datos.
-import { fmt } from './data.js?v=20261213b';
-import { icon } from './icons.js?v=20261213b';
+import { fmt } from './data.js?v=20261213c';
+import { icon } from './icons.js?v=20261213c';
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -77,6 +77,7 @@ export class UI {
       ['Plan minero', [
         ['avance', 'Avance por mes (color)', 'ramp', true],
         ['diseno', 'Diseño final: crestas, pies y rampa', 'line:#16202a', true],
+        ['rampa_mes', 'Rampa en operación al cierre del mes', 'dash:#7a3612', true],
         ['meses', 'Polígonos mensuales (planos)', 'line:#c46a24', false],
         ['titulo', 'Título minero FHD-161', 'dash:#16202a', true],
         ['avance_solido', 'Volumen excavado en el mes (sólido)', 'fill:#e8ae55', false],
@@ -177,7 +178,7 @@ export class UI {
         <dl class="params">${M.geometria.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
       </section>
       <section class="sec">
-        <p class="note">Cifras de los sólidos de la secuencia de Surpac en alta definición (13 dic. 2026). El informe de diciembre, en malla de 1 m, daba ${fmt.n0(R.informe_excavacion_m3)} m³ y ${fmt.n0(R.informe_carbon_t)} t (${fmt.n2(R.informe_rd)} m³/t). <button class="btn small ghost" id="more-info" style="padding:0;height:auto;color:var(--brand)">Ver supuestos</button></p>
+        <p class="note">Cifras de la tabla de la secuencia mensual de los planos (13 dic. 2026). El informe de diciembre, en malla de 1 m, daba ${fmt.n0(R.informe_excavacion_m3)} m³ y ${fmt.n0(R.informe_carbon_t)} t (${fmt.n2(R.informe_rd)} m³/t). <button class="btn small ghost" id="more-info" style="padding:0;height:auto;color:var(--brand)">Ver supuestos</button></p>
       </section>`;
     $('#more-info').onclick = () => $('#info-dialog').showModal();
     $('#right').querySelectorAll('[data-seam]').forEach((b) => (b.onclick = () => this.h.onSeam(b.dataset.seam)));
@@ -212,7 +213,7 @@ export class UI {
     const mon = $('#r-mon'), acc = $('#r-acc'), txt = $('#r-txt');
     if (m && m.rd != null) { mon.style.transform = `translateX(${this.rulerX(m.rd)}px)`; mon.style.opacity = 1; } else mon.style.opacity = 0;
     if (m && m.rd_acum != null) { acc.style.transform = `translateX(${this.rulerX(m.rd_acum)}px)`; acc.style.opacity = 1; } else acc.style.opacity = 0;
-    txt.textContent = !m ? 'Antes de iniciar la explotación' : m.rd == null ? `Mes ${s}: preestriping, sin carbón` : `Mes ${s}: ${fmt.n1(m.rd)} m³/t · acumulada ${fmt.n1(m.rd_acum)} m³/t`;
+    txt.textContent = !m ? 'Antes de iniciar la explotación' : m.rd == null ? `Mes ${s}: descapote, sin carbón` : `Mes ${s}: ${fmt.n1(m.rd)} m³/t · acumulada ${fmt.n1(m.rd_acum)} m³/t`;
   }
 
   drawMonthChart(s) {
@@ -322,7 +323,7 @@ export class UI {
     acc('waste', s ? line(cumW, R.esteril_m3) : 'Sin iniciar');
     $('#tl-read').innerHTML = s === 0
       ? `<div class="a">Topografía original</div><div class="b">Vuelo con dron del 24 nov. 2026</div>`
-      : `<div class="a">Mes ${s} · <span class="num">${fmt.n0(cumT)}</span> t acumuladas</div><div class="b">${m.rd == null ? 'Preestriping, sin carbón' : `Relación del mes ${fmt.n1(m.rd)} · acumulada ${fmt.n1(m.rd_acum)} m³/t`}</div>`;
+      : `<div class="a">Mes ${s} · <span class="num">${fmt.n0(cumT)}</span> t acumuladas</div><div class="b">${m.rd == null ? 'Descapote, sin carbón' : `Relación del mes ${fmt.n1(m.rd)} · acumulada ${fmt.n1(m.rd_acum)} m³/t`}</div>`;
     this.updateRuler(s);
     this.drawMonthChart(s);
     const rdNow = s === 0 ? null : m.rd_acum;
@@ -343,7 +344,7 @@ export class UI {
         <ul>
           <li>${esc(P.vuelo)}. El modelo de superficie incluye las copas de los árboles (5 a 6 m).</li>
           <li>Diseño del pit, superficies, mantos y fallas: archivos de Surpac del diseño del Pit A y del modelo geológico de los mantos cortados por PAD 1 (12 dic. 2026).</li>
-          <li>Secuencia mensual en sólidos de Surpac (alta definición, 13 dic. 2026): superficies de fin de mes, sólidos de avance y carbón de cada manto por mes. Bancos calculados sobre esas superficies.</li><li>Análisis de profundidad, parámetros del diseño y límite económico: informe «Diseño minero del Pit A (mantos M80 – M100)», diciembre de 2026.</li>
+          <li>Secuencia mensual: planos de secuencia del Pit A, año 1, meses 1 a 6 (13 dic. 2026, DXF y tabla de volúmenes). Superficies de fin de mes, sólidos de avance y carbón de cada manto por mes reconstruidos con las curvas de 2 m y los polígonos de cada plano; rampa en operación al cierre de cada mes tomada de los planos.</li><li>Análisis de profundidad, parámetros del diseño y límite económico: informe «Diseño minero del Pit A (mantos M80 – M100)», diciembre de 2026.</li>
           <li>Coordenadas ${esc(P.crs)}</li>
         </ul>
         <h3>Secuencia mensual en el modelo</h3>

@@ -8,7 +8,7 @@ Visor web 3D del diseño minero del **Pit A** (mantos M80, M90 y M100) sobre el 
 
 - Topografía del vuelo del 24 nov. 2026 con el ortomosaico de 0,3 m.
 - Pit final: crestas, pies de banco, fondo (cota 170) y rampa de 12,5 m al 10 %, con el límite del título minero FHD-161.
-- Secuencia mensual del año 1 (mes 1 preestriping, meses 2 a 6 producción) con las superficies de fin de mes, los sólidos de avance y el carbón de cada manto por mes de Surpac (alta definición, 13 dic. 2026).
+- Secuencia mensual del año 1 por bancos de arriba hacia abajo (mes 1 descapote del banco 206–200; meses 2 a 6 producción por los bancos 206–200, 200–190, 190–180 y 180–170, con la rampa final excavada como corte de acceso), tomada de los planos de secuencia del 13 dic. 2026: superficies de fin de mes, sólidos de avance, carbón de cada manto por mes y rampa en operación al cierre de cada mes.
 - Vista de vuelo: recorrido automático alrededor del pit y hacia PAD 1, con la secuencia avanzando durante el vuelo.
 - Mantos en superficie (paredes del pit y trazas) en gris; los sólidos de mantos con su color de Surpac. Un clic sobre una traza muestra el nombre del manto.
 - Modelo de mantos (bloques 1 y 2), fallas y pozos PAD 1 y PAD 2.

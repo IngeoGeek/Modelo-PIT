@@ -564,3 +564,8 @@ dialog[open] { animation: card-in .3s var(--ease); }
 @media (max-width: 720px) { .flight-bar .fl-seq { display: none; } .flight-bar { bottom: 64px; } }
 
 .viewport.flying .statusbar, .viewport.flying .kpi-strip { display: none; }
+
+/* modo promocional */
+.promo .brand img, .promo .brand .sep, .promo .statusbar, .promo #btn-info, .promo #btn-shot, .promo .mobile-sub { display: none !important; }
+.promo .layer:has(input[data-k="titulo"]), .promo .layer:has(input[data-k="predio"]) { display: none; }
+.promo.film *, .promo.film *::before, .promo.film *::after { transition: none !important; animation: none !important; }
