@@ -504,6 +504,7 @@ dialog[open] { animation: card-in .3s var(--ease); }
   .panel.right { right: 0; transform: translateX(105%); }
   .panel.open { transform: none; }
   .titles p { display: none; }
+  .btn .lbl-txt { display: none; }
 }
 @media (max-width: 720px) {
   :root { --time-h: 70px; }
