@@ -33,6 +33,7 @@
     <button class="btn" id="btn-info"></button>
     <button class="btn ghost only-narrow" id="open-right" aria-controls="right" aria-expanded="false" title="Volúmenes y reservas"></button>
   </div>
+  <p class="mobile-sub">Pit A · SRSS Resources Min S.A.S. · Contrato FHD-161</p>
 </header>
 
 <main class="layout">
@@ -60,8 +61,9 @@
       <div class="rail" id="rail"></div>
       <div class="card" id="identify-card" hidden></div>
       <div class="card" id="tool-card" hidden></div>
+      <div class="kpi-strip num" id="kpi-strip" aria-live="polite"></div>
       <div class="statusbar">
-        <div class="coords num" id="coords"><span><b>E</b>–</span><span><b>N</b>–</span><span><b>Z</b>–</span></div>
+        <div class="coords num" id="coords"><span class="idle">Pase el cursor sobre el modelo para ver E, N y cota</span></div>
         <div class="scalebar"><div class="bar" id="scale-bar"></div><span class="num" id="scale-lbl"></span></div>
         <span class="crs">EPSG:3116</span>
       </div>

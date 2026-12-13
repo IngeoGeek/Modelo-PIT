@@ -133,10 +133,10 @@ export class UI {
         <div class="sec-h"><h2>Relación de descapote</h2><span class="aside">m³ de estéril por t</span></div>
         <div class="ruler" id="ruler"></div>
         <div class="ruler-legend">
-          <span><i style="background:var(--ink)"></i>Pit A ${fmt.n1(R.rd)}</span>
+          <span><i style="background:var(--ink)"></i>Pit A: ${fmt.n1(R.rd)}</span>
+          <span><i style="background:var(--limit)"></i>Límite económico: ${fmt.n1(R.limite)}</span>
           <span><i style="background:var(--brand)"></i>Mes seleccionado</span>
-          <span><i style="border:2px solid var(--brand);background:#fff"></i>Acumulada</span>
-          <span><i style="background:var(--limit)"></i>Límite ${fmt.n1(R.limite)}</span>
+          <span><i style="border:2px solid var(--brand);background:#fff"></i>Acumulada al mes</span>
         </div>
         <p class="note" style="margin-top:10px">El Pit A queda en el ${Math.round((R.rd / R.limite) * 100)} % del límite económico. Con recuperación del 90 % la relación es ${fmt.n2(R.rd_rec)} m³/t.</p>
       </section>
@@ -144,16 +144,12 @@ export class UI {
         <div class="sec-h"><h2>Carbón por manto</h2><span class="aside">dentro del pit, in situ</span></div>
         <div class="bars">
           ${seamsX.filter((m) => m.explotable).map((m) => `
-            <button class="barrow" data-seam="${m.id}" style="all:unset;display:grid;grid-template-columns:46px 1fr 62px;align-items:center;gap:10px;font-size:12.2px;cursor:pointer" title="Identificar el ${m.id} en el modelo">
-              <span class="lab">${m.id}</span><span class="tr" style="height:10px;background:var(--bg-3);border-radius:2px;overflow:hidden"><i style="display:block;height:100%;background:${m.color};width:${(m.en_pit_t / maxT) * 100}%"></i></span><span class="val num" style="text-align:right;font-weight:600">${fmt.n0(m.en_pit_t)} t</span>
+            <button class="barrow seam-btn" data-seam="${m.id}" title="Identificar el ${m.id} en el modelo">
+              <span class="lab">${m.id}</span><span class="tr"><i style="background:${m.color};width:${(m.en_pit_t / maxT) * 100}%"></i></span><span class="val num">${fmt.n0(m.en_pit_t)} t</span>
               <span class="seam-meta">${fmt.n2(m.espesor)} m de espesor real · ${fmt.n0(m.en_pit_m3)} m³</span>
             </button>`).join('')}
         </div>
-        <div class="sub-h">Se cuentan como estéril (espesor &lt; 0,55 m)</div>
-        <div class="bars">
-          ${seamsX.filter((m) => !m.explotable).map((m) => `
-            <div class="barrow muted"><span class="lab">${m.id}</span><span class="tr"><i style="background:${m.color};opacity:.45;width:${Math.max(2, (m.en_pit_m3 / 8989) * 100)}%"></i></span><span class="val num">${fmt.n0(m.en_pit_m3)} m³</span></div>`).join('')}
-        </div>
+        <p class="waste-line">Se cuentan como estéril (&lt; 0,55 m):${seamsX.filter((m) => !m.explotable).map((m) => `<span class="d" style="background:${m.color}"></span>${m.id} ${fmt.n0(m.en_pit_m3)} m³`).join('')}</p>
       </section>
       <section class="sec">
         <div class="sec-h"><h2>Producción por mes</h2><span class="aside">Año 1</span></div>
@@ -188,7 +184,7 @@ export class UI {
   }
 
   drawRulerBase() {
-    const W = 316, H = 70, x0 = 8, x1 = W - 8, max = 25;
+    const W = 316, H = 80, x0 = 8, x1 = W - 8, max = 25;
     const X = (v) => x0 + ((x1 - x0) * v) / max;
     this.rulerX = X;
     const R = this.meta.resumen;
@@ -205,7 +201,7 @@ export class UI {
           <text x="${X(R.rd)}" y="20" text-anchor="middle" font-size="10.5" font-weight="650" fill="var(--ink)">Pit ${fmt.n1(R.rd)}</text></g>
         <g id="r-acc" style="transition:transform .6s var(--ease), opacity .3s"><circle cx="0" cy="35" r="6" fill="#fff" stroke="var(--brand)" stroke-width="2.4"/></g>
         <g id="r-mon" style="transition:transform .6s var(--ease), opacity .3s"><circle cx="0" cy="35" r="4.2" fill="var(--brand)"/></g>
-        <text id="r-txt" x="${W / 2}" y="${H - 1}" text-anchor="middle" font-size="11" fill="#44505b"></text>
+        <text id="r-txt" x="${x0}" y="${H - 2}" font-size="11.5" font-weight="560" fill="#16202a"></text>
       </svg>`;
   }
 
@@ -323,6 +319,10 @@ export class UI {
       : `<div class="a">Mes ${s} · <span class="num">${fmt.n0(cumT)}</span> t acumuladas</div><div class="b">${m.rd == null ? 'Preestriping, sin carbón' : `Relación del mes ${fmt.n1(m.rd)} · acumulada ${fmt.n1(m.rd_acum)} m³/t`}</div>`;
     this.updateRuler(s);
     this.drawMonthChart(s);
+    const rdNow = s === 0 ? null : m.rd_acum;
+    $('#kpi-strip').innerHTML = s === 0
+      ? `<span>Pit A: <b>${fmt.n0(R.excavacion_m3)}</b> m³ · <b>${fmt.n0(R.carbon_t)}</b> t · <b>${fmt.n1(R.rd)}</b> m³/t</span><span class="lim">límite ${fmt.n1(R.limite)}</span>`
+      : `<span>Mes ${s}: <b>${fmt.n0(cumExc)}</b> m³ · <b>${fmt.n0(cumT)}</b> t</span><span>Relación ${rdNow == null ? '–' : `<b>${fmt.n1(rdNow)}</b> m³/t`}</span><span class="lim">límite ${fmt.n1(R.limite)}</span>`;
   }
 
   // ---------- dialog ----------

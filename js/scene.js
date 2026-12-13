@@ -328,6 +328,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.10, 0.13, 0.16), cm);`);
   }
 
   afterState() {
+    for (const L of this.finalLabels || []) L.visible = this.state === 6;
     this.drapeLines();
     this.dirty = true;
     this.onStateApplied?.(this.state);
@@ -532,12 +533,12 @@ diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.10, 0.13, 0.16), cm);`);
     if (fondo) {
       let cx = 0, cz = 0; const n = fondo.p.length / 3;
       for (let i = 0; i < fondo.p.length; i += 3) { cx += fondo.p[i]; cz += fondo.p[i + 2]; }
-      this.addLabel('Fondo · cota 170', () => new THREE.Vector3(cx / n, 171, cz / n), 'plain', dg);
+      this.finalLabels = [this.addLabel('Fondo · cota 170', () => new THREE.Vector3(cx / n, 171, cz / n), 'plain', dg)];
     }
     const ramp = L.pit_diseno.find((s) => s.n === 'EJE RAMPA');
     if (ramp) {
       const n = ramp.p.length / 3, k = Math.floor(n * 0.55) * 3;
-      this.addLabel('Rampa 12,5 m · 10 %', () => new THREE.Vector3(ramp.p[k], ramp.p[k + 1] + 2, ramp.p[k + 2]), 'plain', dg);
+      (this.finalLabels ||= []).push(this.addLabel('Rampa 12,5 m · 10 %', () => new THREE.Vector3(ramp.p[k], ramp.p[k + 1] + 2, ramp.p[k + 2]), 'plain', dg));
     }
     this.addLabel('Área operativa', () => { const p = L.area_operativa[0].p; return new THREE.Vector3(p[0], p[1] + 3, p[2]); }, 'plain', this.layers.area_operativa);
   }
@@ -700,7 +701,11 @@ diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.10, 0.13, 0.16), cm);`);
       this.flyTo(t, new THREE.Vector3(t.x, t.y + 2000, t.z + 0.001), animate, name === 'general' ? 0.28 : 1);
       return;
     }
-    this.flyTo(new THREE.Vector3(...p.target), new THREE.Vector3(...p.pos), animate);
+    const t = new THREE.Vector3(...p.target), pos = new THREE.Vector3(...p.pos);
+    const aspect = (this.container.clientWidth || 1) / (this.container.clientHeight || 1);
+    const k = Math.min(1.75, Math.max(1, 1.35 / aspect));
+    pos.sub(t).multiplyScalar(k).add(t);
+    this.flyTo(t, pos, animate);
   }
 
   flyTo(target, pos, animate = true, zoom = null) {

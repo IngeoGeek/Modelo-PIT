@@ -31,7 +31,7 @@ export class Tools {
     this.lbls = [];
     this.sel = null;
     this.profile = null;
-    this.exag = '1';
+    this.exag = 'auto';
     this.buildRail();
     this.bindPointer();
     this.bindProfileUI();
@@ -89,7 +89,7 @@ export class Tools {
       if (raf) return;
       raf = requestAnimationFrame(() => { raf = 0; this.onHover(this.ndc(last)); });
     });
-    el.addEventListener('pointerleave', () => { $('#coords').innerHTML = '<span><b>E</b>–</span><span><b>N</b>–</span><span><b>Z</b>–</span>'; });
+    el.addEventListener('pointerleave', () => { $('#coords').innerHTML = '<span class="idle">Pase el cursor sobre el modelo para ver E, N y cota</span>'; });
     window.addEventListener('keydown', (e) => {
       if (e.target.closest('input, textarea, dialog[open]')) return;
       if (e.key === 'Escape') { if (this.tool !== 'identify') this.setTool('identify'); else this.hideIdentify(); }
@@ -120,7 +120,7 @@ export class Tools {
     }
     this.pts.push(p);
     if (this.tool === 'height' && this.pts.length === 2) this.done = true;
-    if (this.tool === 'profile' && this.pts.length === 2) { this.done = true; this.redraw(); this.openProfile(this.pts[0], this.pts[1], 'Perfil trazado'); return; }
+    if (this.tool === 'profile' && this.pts.length === 2) { this.done = true; this.redraw(); this.openProfile(this.pts[0], this.pts[1], 'Perfil trazado'); $('#tool-card').hidden = true; return; }
     this.redraw();
   }
   toScreen(v) {
@@ -260,7 +260,7 @@ export class Tools {
         title = `Sección ${s.name}–${s.name}′ de los planos`;
       }
       a.y = this.S.heightLocal(a.x, a.z); c.y = this.S.heightLocal(c.x, c.z);
-      this.pts = [a, c]; this.done = true; this.redraw(); this.openProfile(a, c, title);
+      this.pts = [a, c]; this.done = true; this.redraw(); this.openProfile(a, c, title); $('#tool-card').hidden = true;
     }));
   }
 
@@ -543,7 +543,8 @@ export class Tools {
       const span = ih / sy, mid = (zmax + zmin) / 2; zmin = mid - span / 2; zmax = mid + span / 2;
     }
     const iwUsed = Math.min(iw, P.L * sx);
-    const X = (d) => ml + d * sx, Y = (z) => mt + (zmax - z) * sy;
+    const off = (iw - iwUsed) / 2;
+    const X = (d) => ml + off + d * sx, Y = (z) => mt + (zmax - z) * sy;
     const ex = (sy / sx);
     const line = (key) => sm.map((s, i) => `${i ? 'L' : 'M'}${X(s.d).toFixed(1)},${Y(s[key]).toFixed(1)}`).join('');
     const fillExc = sm.map((s, i) => `${i ? 'L' : 'M'}${X(s.d).toFixed(1)},${Y(s.z0).toFixed(1)}`).join('') + sm.slice().reverse().map((s) => `L${X(s.d).toFixed(1)},${Y(s.zc).toFixed(1)}`).join('') + 'Z';
@@ -551,7 +552,7 @@ export class Tools {
     const step = (r) => { const raw = r / 6, p = Math.pow(10, Math.floor(Math.log10(raw))); return [1, 2, 5, 10].map((k) => k * p).find((k) => k >= raw); };
     const zs = step(zmax - zmin), ds = step(P.L);
     let grid = '';
-    for (let z = Math.ceil(zmin / zs) * zs; z <= zmax; z += zs) grid += `<line x1="${ml}" x2="${ml + iwUsed}" y1="${Y(z)}" y2="${Y(z)}" stroke="#eef1f3"/><text x="${ml - 8}" y="${Y(z) + 3.5}" text-anchor="end" font-size="10.5" fill="#66717c">${fmt.n0(z)}</text>`;
+    for (let z = Math.ceil(zmin / zs) * zs; z <= zmax; z += zs) grid += `<line x1="${ml + off}" x2="${ml + off + iwUsed}" y1="${Y(z)}" y2="${Y(z)}" stroke="#eef1f3"/><text x="${ml + off - 8}" y="${Y(z) + 3.5}" text-anchor="end" font-size="10.5" fill="#66717c">${fmt.n0(z)}</text>`;
     for (let d = 0; d <= P.L + 0.01; d += ds) grid += `<line x1="${X(d)}" x2="${X(d)}" y1="${mt + ih}" y2="${mt + ih + 4}" stroke="#b4bcc3"/><text x="${X(d)}" y="${mt + ih + 16}" text-anchor="middle" font-size="10.5" fill="#66717c">${fmt.n0(d)}</text>`;
     let cuts = '';
     for (const c of P.cuts) {
@@ -566,7 +567,7 @@ export class Tools {
     body.querySelector('svg')?.remove();
     body.insertAdjacentHTML('afterbegin', `
       <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Perfil del terreno, del pit y de los mantos">
-        <defs><clipPath id="pc"><rect x="${ml}" y="${mt}" width="${iwUsed}" height="${ih}"/></clipPath>
+        <defs><clipPath id="pc"><rect x="${ml + off}" y="${mt}" width="${iwUsed}" height="${ih}"/></clipPath>
           <pattern id="exc" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#f6ead9"/><line x1="0" y1="0" x2="0" y2="6" stroke="#ead2b3" stroke-width="2"/></pattern></defs>
         ${grid}
         <g clip-path="url(#pc)">
@@ -577,7 +578,7 @@ export class Tools {
           <path d="${line('z0')}" fill="none" stroke="#8a949d" stroke-width="1.4" stroke-dasharray="2 2"/>
           <path d="${line('zc')}" fill="none" stroke="#16202a" stroke-width="2"/>
         </g>
-        <rect x="${ml}" y="${mt}" width="${iwUsed}" height="${ih}" fill="none" stroke="#e1e5e9"/>
+        <rect x="${ml + off}" y="${mt}" width="${iwUsed}" height="${ih}" fill="none" stroke="#e1e5e9"/>
         ${legend}
         <g font-size="10.5" fill="#44505b" transform="translate(${W - mr - 330},${mt - 20})">
           <line x1="0" x2="16" y1="7" y2="7" stroke="#16202a" stroke-width="2"/><text x="20" y="10">Superficie actual</text>
@@ -588,13 +589,13 @@ export class Tools {
         <text x="${ml - 8}" y="${mt + ih + 16}" text-anchor="end" font-size="10.5" fill="#66717c">m</text>
         <text x="${W - mr}" y="${H - 2}" text-anchor="end" font-size="10.5" fill="#66717c">Exageración vertical × ${fmt.n1(ex)}</text>
         <line id="pcross" x1="0" x2="0" y1="${mt}" y2="${mt + ih}" stroke="#1f4e8c" stroke-width="1" visibility="hidden"/>
-        <rect x="${ml}" y="${mt}" width="${iwUsed}" height="${ih}" fill="transparent" id="phit"/>
+        <rect x="${ml + off}" y="${mt}" width="${iwUsed}" height="${ih}" fill="transparent" id="phit"/>
       </svg>`);
     const tip = $('#ptip'), cross = body.querySelector('#pcross');
     const hitR = body.querySelector('#phit');
     hitR.addEventListener('pointermove', (e) => {
       const r = body.getBoundingClientRect();
-      const px = e.clientX - r.left, d = (px - ml) / sx;
+      const px = e.clientX - r.left, d = (px - ml - off) / sx;
       if (d < 0 || d > P.L) return;
       const i = Math.round((d / P.L) * (P.samples.length - 1)), s = P.samples[i];
       cross.setAttribute('x1', px); cross.setAttribute('x2', px); cross.setAttribute('visibility', 'visible');
