@@ -46,7 +46,7 @@ export class Tools {
       ['area', 'Área y volumen'],
       ['profile', 'Perfil o sección'],
     ];
-    const views = [['home', 'Vista general', 'general'], ['pit', 'Acercar al pit', 'pit'], ['north', 'Vista hacia PAD 1', 'pad1']];
+    const views = [['home', 'Vista general', 'general'], ['pit', 'Acercar al pit', 'pit'], ['north', 'Vista hacia PAD 1', 'pad1'], ['plane', 'Vista de vuelo', 'vuelo']];
     $('#rail').innerHTML = `
       <div class="rail-group" role="toolbar" aria-label="Herramientas">
         ${tools.map(([k, t]) => `<button class="tool" data-tool="${k}" aria-pressed="${k === this.tool}" aria-label="${t}">${icon(k)}<span class="tip">${t}</span></button>`).join('')}
@@ -57,7 +57,7 @@ export class Tools {
       </div>`;
     $('#rail').querySelectorAll('[data-tool]').forEach((b) => (b.onclick = () => this.setTool(b.dataset.tool)));
     $('#rail').querySelector('[data-act=clear]').onclick = () => { this.clear(); this.hideIdentify(); };
-    $('#rail').querySelectorAll('[data-view]').forEach((b) => (b.onclick = () => this.S.viewPreset(b.dataset.view)));
+    $('#rail').querySelectorAll('[data-view]').forEach((b) => (b.onclick = () => (b.dataset.view === 'vuelo' ? this.onFlight?.() : this.S.viewPreset(b.dataset.view))));
   }
 
   setTool(t) {
@@ -92,6 +92,7 @@ export class Tools {
     el.addEventListener('pointerleave', () => { $('#coords').innerHTML = '<span class="idle">Pase el cursor sobre el modelo para ver E, N y cota</span>'; });
     window.addEventListener('keydown', (e) => {
       if (e.target.closest('input, textarea, dialog[open]')) return;
+      if (e.key === 'Escape' && this.onEscape?.()) return;
       if (e.key === 'Escape') { if (this.tool !== 'identify') this.setTool('identify'); else this.hideIdentify(); }
       if (e.key === 'Enter' && this.tool === 'area' && this.pts.length >= 3) this.finishArea();
       if (e.key === 'Backspace' && this.pts.length && !this.done) { this.pts.pop(); this.redraw(); }
@@ -337,10 +338,12 @@ export class Tools {
       const z0 = S.heightEN(w.E, w.N, 0);
       const exc = inPit ? z0 - w.Z : 0;
       const L = this.L;
-      const inAO = pointInPoly(hit.point.x, hit.point.z, L.area_operativa[0].p, 3);
+      const inTit = (L.titulo_poly || []).some((p) => pointInPoly(hit.point.x, hit.point.z, p, 2));
       const inPredio = L.predio.some((s) => pointInPoly(hit.point.x, hit.point.z, s.p, 3));
       if (exc > 0.3) {
         title = S.state === 6 ? 'Superficie del pit final' : `Superficie del pit · mes ${S.state}`;
+        const sid0 = S.seamAt(w.E, w.N, w.Z);
+        if (sid0) title = `Manto ${sid0} en la pared del pit`;
         // mes de excavación y manto en el punto
         const g = S.gP, i = Math.round((w.E - g.x0) / g.dx), j = Math.round((w.N - g.y0) / g.dx), k = j * g.nx + i;
         const mon = S.meshP.geometry.attributes.aMonth.array[k];
@@ -353,11 +356,34 @@ export class Tools {
         ]);
       } else {
         title = 'Terreno del levantamiento';
-        rows = coord.concat([['Área operativa', inAO ? 'Dentro' : 'Fuera'], ['Predio Vidal Flórez', inPredio ? 'Dentro' : 'Fuera'],
+        rows = coord.concat([['Título minero FHD-161', inTit ? 'Dentro' : 'Fuera'], ['Predio Vidal Flórez', inPredio ? 'Dentro' : 'Fuera'],
           [null, 'Modelo de superficie del vuelo del 24 nov. 2026; incluye las copas de los árboles (5 a 6 m).', true]]);
       }
       const dot = this.mkDotSel(hit.point);
       this.sel = { dot };
+    } else if (hit.kind === 'traza') {
+      const m = M.mantos.find((x) => x.id === o.userData.id);
+      title = `Traza del manto ${o.userData.id}`; sw = '#3a4046';
+      rows = [['Manto', o.userData.id], o.userData.bloque ? ['Bloque', 'Bloque ' + o.userData.bloque.replace('B', '')] : null,
+        ['Espesor real', fmt.n2(m.espesor) + ' m'], ['Explotable (≥ 0,55 m)', m.explotable ? 'Sí' : 'No'],
+        [null, 'Afloramiento del techo del manto sobre la topografía original, suavizado y cortado en cada falla.', true]].concat(coord);
+      const L = S.addLabel(o.userData.id, () => hit.point.clone().add(new THREE.Vector3(0, 2.5, 0)), 'meas');
+      const dot = this.mkDotSel(hit.point);
+      this.sel = { dot, restore: () => S.removeLabel(L) };
+    } else if (hit.kind === 'avance') {
+      const q = M.secuencia[o.userData.mes - 1];
+      title = `Volumen excavado en el mes ${q.mes}`; sw = M.meses_color[q.mes];
+      rows = [['Volumen del sólido', fmt.n0(q.total) + ' m³'], ['Estéril', fmt.n0(q.esteril) + ' m³'], ['Carbón rentable', fmt.n0(q.carbon_t) + ' t'],
+        ['Relación del mes', q.rd == null ? '–' : fmt.n2(q.rd) + ' m³/t'], ['Mantos < 0,55 m (estéril)', fmt.n0(q.no_rentable_t) + ' t'],
+        ['Plano de secuencia', `${fmt.n0(q.plano_total)} m³ · ${fmt.n0(q.plano_t)} t`]];
+      this.sel = { restore: this.highlight(o) };
+    } else if (hit.kind === 'carbon_mes') {
+      const q = M.secuencia[o.userData.mes - 1], v = q.mantos[o.userData.id] || {};
+      const m = M.mantos.find((x) => x.id === o.userData.id);
+      title = `Manto ${o.userData.id} cortado en el mes ${q.mes}`; sw = m.color;
+      rows = [['Volumen', fmt.n1(v.m3) + ' m³'], ['Toneladas (1,33 t/m³)', fmt.n0(v.t) + ' t'], ['Espesor real', fmt.n2(m.espesor) + ' m'],
+        ['Explotable (≥ 0,55 m)', m.explotable ? 'Sí' : 'No, va como estéril']].concat(coord);
+      this.sel = { restore: this.highlight(o) };
     } else if (hit.kind === 'enpit') {
       const m = M.mantos.find((x) => x.id === o.userData.id);
       title = `Manto ${m.id} dentro del pit`; sw = m.color;

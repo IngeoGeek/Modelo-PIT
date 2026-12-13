@@ -78,17 +78,19 @@ export class UI {
         ['avance', 'Avance por mes (color)', 'ramp', true],
         ['diseno', 'Diseño final: crestas, pies y rampa', 'line:#16202a', true],
         ['meses', 'Polígonos mensuales (planos)', 'line:#c46a24', false],
-        ['area_operativa', 'Área operativa', 'dash:#1f4e8c', true],
+        ['titulo', 'Título minero FHD-161', 'dash:#16202a', true],
+        ['avance_solido', 'Volumen excavado en el mes (sólido)', 'fill:#e8ae55', false],
         ['predio', 'Predio Vidal Flórez', 'line:#d39e00', true],
         ['secciones', 'Secciones A–A′ y B–B′', 'dash:#16202a', false],
         ['limite_vuelo', 'Límite del levantamiento', 'dash:#8a949d', false],
       ]],
       ['Geología', [
-        ['paredes', 'Mantos en las paredes del pit', 'seams', true],
+        ['paredes', 'Mantos en las paredes del pit', 'fill:#2b3035', true],
+        ['carbon_mes', 'Carbón extraído en el mes (sólidos)', 'seams', false],
         ['enpit', 'Carbón dentro del pit (sólidos)', 'seams', false],
         ['solidos', 'Modelo de mantos, bloques 1 y 2', 'seams', false],
         ['fallas', 'Superficies de falla', 'fill:#e3a39b', false],
-        ['trazas_mantos', 'Trazas de mantos', 'line:#6d28d9', true],
+        ['trazas_mantos', 'Trazas de mantos (clic para ver el nombre)', 'line:#3a4046', true],
         ['trazas_fallas', 'Trazas de fallas', 'line:#c0392b', true],
         ['pozos', 'Pozos PAD 1 y PAD 2', 'fill:#16202a', true],
       ]],
@@ -168,14 +170,14 @@ export class UI {
       <section class="sec">
         <div class="sec-h"><h2>¿Por qué el fondo en la cota 170?</h2></div>
         <div class="chart" id="chart-depth"></div>
-        <p class="note" style="margin-top:8px">Relación marginal del banco que se agrega al profundizar. A la cota 160 sube a ${fmt.n1(24.96)} m³/t, por encima del límite, y el pit con su rampa ya no cabe en el área operativa.</p>
+        <p class="note" style="margin-top:8px">Análisis de profundidad del informe (malla de 1 m, sin rampa). Relación marginal del banco que se agrega al profundizar. A la cota 160 sube a ${fmt.n1(24.96)} m³/t, por encima del límite, y el pit con su rampa ya no cabe en el área operativa.</p>
       </section>
       <section class="sec">
         <div class="sec-h"><h2>Parámetros del diseño</h2></div>
         <dl class="params">${M.geometria.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
       </section>
       <section class="sec">
-        <p class="note">Cifras del informe «Diseño minero del Pit A», diciembre de 2026 (malla de 1 m; con los sólidos de Surpac: ${fmt.n0(R.surpac_excavacion_m3)} m³ y ${fmt.n0(R.surpac_carbon_t)} t, 0,3 % de diferencia). <button class="btn small ghost" id="more-info" style="padding:0;height:auto;color:var(--brand)">Ver supuestos</button></p>
+        <p class="note">Cifras de los sólidos de la secuencia de Surpac en alta definición (13 dic. 2026). El informe de diciembre, en malla de 1 m, daba ${fmt.n0(R.informe_excavacion_m3)} m³ y ${fmt.n0(R.informe_carbon_t)} t (${fmt.n2(R.informe_rd)} m³/t). <button class="btn small ghost" id="more-info" style="padding:0;height:auto;color:var(--brand)">Ver supuestos</button></p>
       </section>`;
     $('#more-info').onclick = () => $('#info-dialog').showModal();
     $('#right').querySelectorAll('[data-seam]').forEach((b) => (b.onclick = () => this.h.onSeam(b.dataset.seam)));
@@ -282,6 +284,9 @@ export class UI {
       <span class="it" style="color:var(--ink-3)">Avance</span>
       ${[1, 2, 3, 4, 5, 6].map((i) => `<span class="it"><i class="sw" style="background:${this.cols[i]}"></i>${i}</span>`).join('')}
       <span style="width:1px;height:14px;background:var(--line)"></span>
+      <span class="it"><i class="sw" style="background:#2b3035"></i>Manto en superficie</span>
+      <span style="width:1px;height:14px;background:var(--line)"></span>
+      <span class="it" style="color:var(--ink-3)">Sólidos</span>
       ${['M80', 'M90', 'M100'].map((id) => `<span class="it"><i class="sw" style="background:${M.mantos.find((m) => m.id === id).color}"></i>${id}</span>`).join('')}`;
   }
 
@@ -296,7 +301,8 @@ export class UI {
       c.innerHTML = k === s ? 'En vista' : k < s ? '<svg width="16" height="16" viewBox="0 0 16 16" aria-label="Ejecutado"><circle cx="8" cy="8" r="7" fill="#eaf3ee"/><path d="M4.8 8.2 7 10.3 11.2 5.8" fill="none" stroke="#2f7d4f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>' : '<svg width="16" height="16" viewBox="0 0 16 16" aria-label="Pendiente"><circle cx="8" cy="8" r="6.2" fill="none" stroke="#c3cad0" stroke-width="1.5" stroke-dasharray="2.4 2"/></svg>';
     });
     const m = s >= 1 ? this.seq[s - 1] : null;
-    $('#month-text').innerHTML = m ? `<b style="color:var(--ink)">Mes ${s}.</b> ${esc(m.texto)}` : 'Superficie del levantamiento con dron antes de la explotación. Las cifras de la derecha son las del pit completo.';
+    const seamTxt = m && m.carbon_t ? ' Carbón del mes: ' + ['M80', 'M90', 'M100'].filter((k) => m.mantos[k]).map((k) => `${k} ${fmt.n0(m.mantos[k].t)} t`).join(' · ') + '.' : '';
+    $('#month-text').innerHTML = m ? `<b style="color:var(--ink)">Mes ${s}.</b> ${esc(m.texto)}${seamTxt}` : 'Superficie del levantamiento con dron antes de la explotación. Las cifras de la derecha son las del pit completo.';
     document.querySelectorAll('.stop').forEach((b) => {
       const k = +b.dataset.s;
       b.classList.toggle('done', k < s);
@@ -304,8 +310,8 @@ export class UI {
     });
     $('#track-fill').style.width = `calc((100% - 16px) * ${s / 6})`;
     const R = this.meta.resumen;
-    const cumExc = s === 6 ? this.meta.resumen.excavacion_m3 : this.seq.slice(0, s).reduce((a, x) => a + x.total, 0);
-    const cumW = s === 6 ? this.meta.resumen.esteril_m3 : this.seq.slice(0, s).reduce((a, x) => a + x.esteril, 0);
+    const cumExc = m ? m.acum_exc : 0;
+    const cumW = m ? m.acum_est : 0;
     const cumT = m ? m.acum_t : 0;
     const pct = (a, b) => Math.round((a / b) * 100);
     $('#scope').textContent = s === 0 ? 'Pit A completo · sin iniciar' : s === 6 ? 'Pit A completo · ejecutado' : `Pit A completo · al mes ${s}`;
@@ -337,7 +343,7 @@ export class UI {
         <ul>
           <li>${esc(P.vuelo)}. El modelo de superficie incluye las copas de los árboles (5 a 6 m).</li>
           <li>Diseño del pit, superficies, mantos y fallas: archivos de Surpac del diseño del Pit A y del modelo geológico de los mantos cortados por PAD 1 (12 dic. 2026).</li>
-          <li>Volúmenes, toneladas, relación, bancos y secuencia: informe «Diseño minero del Pit A (mantos M80 – M100)», diciembre de 2026, y los planos de secuencia mensual del año 1.</li>
+          <li>Secuencia mensual en sólidos de Surpac (alta definición, 13 dic. 2026): superficies de fin de mes, sólidos de avance y carbón de cada manto por mes. Bancos calculados sobre esas superficies.</li><li>Análisis de profundidad, parámetros del diseño y límite económico: informe «Diseño minero del Pit A (mantos M80 – M100)», diciembre de 2026.</li>
           <li>Coordenadas ${esc(P.crs)}</li>
         </ul>
         <h3>Secuencia mensual en el modelo</h3>
@@ -349,7 +355,7 @@ export class UI {
         <h3>Cómo usar el visor</h3>
         <ul>
           <li>Arrastre para girar, clic derecho o dos dedos para desplazar, rueda o pellizco para acercar. En Planta se arrastra para desplazar.</li>
-          <li>Herramientas a la derecha de la vista: identificar, distancia, altura, área y perfil. Esc cancela; doble clic o Enter cierra el área.</li>
+          <li>Herramientas a la derecha de la vista: identificar, distancia, altura, área y perfil. Esc cancela; doble clic o Enter cierra el área. Un clic sobre una traza muestra el nombre del manto.</li><li>El avión inicia la vista de vuelo; puede pausarla o salir con Esc.</li>
           <li>La línea de tiempo cambia la superficie del pit mes a mes y las cifras de la derecha.</li>
         </ul>
         <p class="credit">Elaboró: Msc. Ing. Osney Izaquita · Geología SIG, INVERCOAL · Diciembre de 2026</p>

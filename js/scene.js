@@ -272,7 +272,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.10, 0.13, 0.16), cm);`);
     const W = T.nx * T.dx, H = T.ny * T.dx;
     return {
       uSeamTex0: { value: this.seamTex[0] }, uSeamTex1: { value: this.seamTex[1] }, uSeamTex2: { value: this.seamTex[2] },
-      uSeamCol: { value: T.ids.map((id) => new THREE.Color(this.seamColor[id])) },
+      uSeamCol: { value: T.ids.map((id) => new THREE.Color(['M80', 'M90', 'M100'].includes(id) ? '#2b3035' : '#858b91')) },
       uSeamBox: { value: new THREE.Vector4(T.x0 - T.dx / 2 - this.E0, this.N0 - (T.y0 - T.dx / 2), W, H) },
     };
   }
@@ -327,7 +327,13 @@ diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.10, 0.13, 0.16), cm);`);
     this._anim = requestAnimationFrame(tick);
   }
 
+  syncMonthSolids() {
+    for (const g of [this.avance, this.carbonMes]) g?.children.forEach((o) => (o.visible = o.userData.mes === this.state));
+    this.dirty = true;
+  }
+
   afterState() {
+    this.syncMonthSolids();
     for (const L of this.finalLabels || []) L.visible = this.state === 6;
     this.drapeLines();
     this.dirty = true;
@@ -435,6 +441,30 @@ diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.10, 0.13, 0.16), cm);`);
       this.clipMats.add(o.material);
     }
     for (const g of [this.enpit, this.solids, this.faults]) this.scene.add(g);
+    // sólidos de cada mes (avance y carbón cortado)
+    const g2 = await new Promise((res, rej) => loader.parse(this.D.glbSeq, './', res, rej));
+    this.avance = new THREE.Group(); this.carbonMes = new THREE.Group();
+    const it2 = []; g2.scene.traverse((o) => { if (o.isMesh) it2.push(o); });
+    for (const o of it2) {
+      o.geometry.computeVertexNormals();
+      const p = o.name.split('_');
+      if (p[0] === 'avance') {
+        const mes = +p[1];
+        o.material = new THREE.MeshStandardMaterial({ color: this.meta.meses_color[mes], roughness: 0.8, transparent: true, opacity: 0.34, depthWrite: false, side: THREE.DoubleSide });
+        o.userData = { kind: 'avance', mes }; o.renderOrder = 6;
+        this.avance.add(o);
+      } else {
+        const mes = +p[1], id = p[2];
+        o.material = new THREE.MeshStandardMaterial({ color: this.seamColor[id], roughness: 0.6, side: THREE.DoubleSide });
+        o.userData = { kind: 'carbon_mes', mes, id };
+        this.carbonMes.add(o);
+      }
+      this.clipMats.add(o.material);
+    }
+    this.scene.add(this.avance, this.carbonMes);
+    this.layers.avance_solido = this.avance; this.layers.carbon_mes = this.carbonMes;
+    this.avance.visible = false; this.carbonMes.visible = false;
+    this.syncMonthSolids();
     this.layers.enpit = this.enpit; this.layers.solidos = this.solids; this.layers.fallas = this.faults;
     this.enpit.visible = false; this.solids.visible = false; this.faults.visible = false;
   }
@@ -480,7 +510,6 @@ diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.10, 0.13, 0.16), cm);`);
       for (const s of L[key]) grp.add(this.line(this.flatToVecs(s.p), this.lineMaterial(color, width, opts), s.c));
       this.scene.add(grp); this.layers[key] = grp; return grp;
     };
-    mk('area_operativa', 0x1f4e8c, 2.2, { dashed: true, dash: 9, gap: 5 });
     mk('predio', 0xd39e00, 2.2);
     mk('limite_vuelo', 0x8a949d, 1.2, { dashed: true, dash: 6, gap: 6 });
     mk('trazas_fallas', 0xc0392b, 2.0);
@@ -489,8 +518,9 @@ diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.10, 0.13, 0.16), cm);`);
     const tm = new THREE.Group();
     this.traceSets = [];
     for (const s of L.trazas_mantos) {
-      const ls = new LineSegments2(new LineSegmentsGeometry(), this.lineMaterial(new THREE.Color(this.seamColor[s.n] || '#444'), 2.0));
-      ls.userData = { p: s.p };
+      const expl = ['M80', 'M90', 'M100'].includes(s.n);
+      const ls = new LineSegments2(new LineSegmentsGeometry(), this.lineMaterial(new THREE.Color(expl ? '#3a4046' : '#8f969c'), expl ? 2.4 : 1.8));
+      ls.userData = { p: s.p, kind: 'traza', id: s.n, bloque: (s.d && s.d[1] || '').split('_')[1] || '' };
       tm.add(ls); this.traceSets.push(ls);
     }
     this.scene.add(tm); this.layers.trazas_mantos = tm;
@@ -540,7 +570,19 @@ diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.10, 0.13, 0.16), cm);`);
       const n = ramp.p.length / 3, k = Math.floor(n * 0.55) * 3;
       (this.finalLabels ||= []).push(this.addLabel('Rampa 12,5 m · 10 %', () => new THREE.Vector3(ramp.p[k], ramp.p[k + 1] + 2, ramp.p[k + 2]), 'plain', dg));
     }
-    this.addLabel('Área operativa', () => { const p = L.area_operativa[0].p; return new THREE.Vector3(p[0], p[1] + 3, p[2]); }, 'plain', this.layers.area_operativa);
+    // título minero (límite dentro del levantamiento), apoyado sobre el terreno
+    const tg = new THREE.Group();
+    for (const s of L.titulo) {
+      const pts2 = []; for (let i = 0; i < s.p.length; i += 2) pts2.push([s.p[i], s.p[i + 1]]);
+      const dens = this.densify(pts2, 3, false);
+      let run = [];
+      const flush = () => { if (run.length > 1) tg.add(this.line(run, this.lineMaterial(0x16202a, 2.6, { dashed: true, dash: 14, gap: 5 }))); run = []; };
+      for (const [x, z] of dens) { const h = this.heightLocal(x, z, 0); if (Number.isNaN(h)) flush(); else run.push(new THREE.Vector3(x, h + 0.6, z)); }
+      flush();
+      const mid = dens[Math.floor(dens.length * 0.62)];
+      this.addLabel('Título minero FHD-161', () => this.surfacePoint(mid[0], mid[1], 4), '', tg);
+    }
+    this.scene.add(tg); this.layers.titulo = tg;
   }
 
   densify(pts, step, closed) {
@@ -762,13 +804,18 @@ diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.10, 0.13, 0.16), cm);`);
   pick(ndc) {
     const rc = new THREE.Raycaster();
     rc.setFromCamera(ndc, this.camera);
-    rc.params.Line2 = { threshold: 0 };
     const objs = [];
-    for (const g of [this.enpit, this.solids, this.faults, this.layers.pozos]) {
+    for (const g of [this.enpit, this.solids, this.faults, this.layers.pozos, this.carbonMes, this.avance]) {
       if (!g || !g.visible) continue;
-      g.traverse((o) => { if (o.isMesh) objs.push(o); });
+      g.traverse((o) => { if (o.isMesh && o.visible) objs.push(o); });
     }
+    if (this.layers.trazas_mantos?.visible) for (const ls of this.traceSets) if (ls.visible) objs.push(ls);
+    rc.params.Line2 = { threshold: 6 };
     let hits = rc.intersectObjects(objs, false);
+    // las trazas ganan si el clic cae sobre la línea
+    const lineHit = hits.find((h) => h.object.userData.kind === 'traza');
+    if (lineHit) return { kind: 'traza', object: lineHit.object, point: (lineHit.pointOnLine || lineHit.point).clone() };
+    hits = hits.filter((h) => h.object.userData.kind !== 'traza');
     if (this.clipOn) hits = hits.filter((h) => this.clipPlane.distanceToPoint(h.point) >= 0);
     const meshHit = hits[0] || null;
     const ter = this.rayTerrain(rc.ray);

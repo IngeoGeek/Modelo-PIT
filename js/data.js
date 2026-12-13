@@ -7,6 +7,7 @@ const FILES = [
   ['pit', 'data/pit_meses.bin', 'bin', 'Cargando las superficies mensuales del pit…'],
   ['pitMantos', 'data/pit_mantos_tex.bin', 'bin', 'Cargando los mantos en las paredes…'],
   ['glb', 'data/modelo.glb', 'bin', 'Cargando el modelo de mantos y fallas…'],
+  ['glbSeq', 'data/secuencia.glb', 'bin', 'Cargando los sólidos de cada mes…'],
 ];
 
 export async function loadAll(onProgress) {

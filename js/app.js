@@ -2,6 +2,7 @@ import { loadAll, fmt } from './data.js';
 import { PitScene } from './scene.js';
 import { UI } from './ui.js';
 import { Tools } from './tools.js';
+import { Flight } from './flight.js';
 
 const $ = (s) => document.querySelector(s);
 
@@ -54,6 +55,15 @@ async function main() {
   });
   tools = new Tools(S, D.meta, D.lineas);
   tools.onNeedLayer = (k, v = true) => ui.setLayerChecked(k, v);
+  const flight = new Flight(S, {
+    onState: (s) => setState(s),
+    onNeed3D: () => document.querySelector('#v-3d').click(),
+    onStart: () => { stopPlay(); tools.setTool('identify'); tools.hideIdentify(); document.querySelector('[data-view=vuelo]')?.setAttribute('aria-pressed', 'true'); },
+    onEnd: () => document.querySelector('[data-view=vuelo]')?.setAttribute('aria-pressed', 'false'),
+  });
+  tools.onFlight = () => (flight.active ? flight.stop() : flight.start());
+  tools.onEscape = () => { if (flight.active) { flight.stop(); return true; } return false; };
+  S.renderer.domElement.addEventListener('pointerdown', () => { if (flight.active && !flight.paused) flight.togglePause(); });
 
   // estados iniciales de capas
   for (const [k, v] of Object.entries(ui.layerDefaults)) ui.h.onLayer(k, v);
@@ -108,7 +118,7 @@ async function main() {
   loop();
   window.addEventListener('resize', () => ui.update(S.state));
   $('#loading').classList.add('gone');
-  window.__pit = { S, ui, tools };
+  window.__pit = { S, ui, tools, flight };
 }
 
 function showError(e) {
