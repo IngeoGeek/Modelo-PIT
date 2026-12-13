@@ -1,3 +1,4 @@
+import {mount} from './estudio.js';
 import { loadAll, fmt } from './data.js?v=20261213b';
 import { PitScene } from './scene.js?v=20261213b';
 import { UI } from './ui.js?v=20261213b';
@@ -85,7 +86,7 @@ async function main() {
     S.dirty = true; S.render();
     const url = S.renderer.domElement.toDataURL('image/png');
     const a = document.createElement('a');
-    a.href = url; a.download = `PitA_Vidal_${S.state === 0 ? 'original' : 'mes' + S.state}.png`;
+    a.href = url; a.download = `PitA_${S.state === 0 ? 'original' : 'mes' + S.state}.png`;
     a.click();
   }
 
@@ -119,6 +120,7 @@ async function main() {
   window.addEventListener('resize', () => ui.update(S.state));
   $('#loading').classList.add('gone');
   window.__pit = { S, ui, tools, flight };
+  mount({S, ui, tools, flight, D, setState, stopPlay});
 }
 
 function showError(e) {

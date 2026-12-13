@@ -1,5 +1,5 @@
 // Escena 3D: terreno del vuelo, superficies mensuales del pit, mantos, fallas, sondajes y líneas de diseño.
-// Coordenadas locales: x = E − E0, y = cota, z = −(N − N0)  (EPSG:3116)
+// Coordenadas locales: x = E − E0, y = cota, z = −(N − N0)
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -31,7 +31,7 @@ export class PitScene {
 
     const r = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
     r.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    r.setClearColor(0xffffff, 1);
+    r.setClearColor(0xdbe6e3, 1);
     r.localClippingEnabled = true;
     container.prepend(r.domElement);
     r.domElement.setAttribute('tabindex', '0');
@@ -272,7 +272,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.10, 0.13, 0.16), cm);`);
     const W = T.nx * T.dx, H = T.ny * T.dx;
     return {
       uSeamTex0: { value: this.seamTex[0] }, uSeamTex1: { value: this.seamTex[1] }, uSeamTex2: { value: this.seamTex[2] },
-      uSeamCol: { value: T.ids.map((id) => new THREE.Color(['M80', 'M90', 'M100'].includes(id) ? '#2b3035' : '#858b91')) },
+      uSeamCol: { value: T.ids.map((id) => new THREE.Color(this.seamColor[id] || '#858b91')) },
       uSeamBox: { value: new THREE.Vector4(T.x0 - T.dx / 2 - this.E0, this.N0 - (T.y0 - T.dx / 2), W, H) },
     };
   }
@@ -497,7 +497,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.10, 0.13, 0.16), cm);`);
     for (const s of L.pit_diseno) {
       const nm = s.n;
       if (nm === 'EJE RAMPA') {
-        g.add(this.line(this.flatToVecs(s.p).map((v) => v.add(new THREE.Vector3(0, 0.4, 0))), this.lineMaterial(0x1f4e8c, 2.6, { dashed: true, dash: 5, gap: 3.5 })));
+        g.add(this.line(this.flatToVecs(s.p).map((v) => v.add(new THREE.Vector3(0, 0.4, 0))), this.lineMaterial(0xffefae, 3.0, { dashed: true, dash: 5, gap: 3.5 })));
         continue;
       }
       const [c, w] = style[nm] || [0x16202a, 1.2];
@@ -580,7 +580,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.10, 0.13, 0.16), cm);`);
       for (const [x, z] of dens) { const h = this.heightLocal(x, z, 0); if (Number.isNaN(h)) flush(); else run.push(new THREE.Vector3(x, h + 0.6, z)); }
       flush();
       const mid = dens[Math.floor(dens.length * 0.62)];
-      this.addLabel('Título minero FHD-161', () => this.surfacePoint(mid[0], mid[1], 4), '', tg);
+      this.addLabel('Límite del título', () => this.surfacePoint(mid[0], mid[1], 4), '', tg);
     }
     this.scene.add(tg); this.layers.titulo = tg;
   }
@@ -633,17 +633,17 @@ diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.10, 0.13, 0.16), cm);`);
     const { collares, intervalos } = this.meta.sondajes;
     for (const c of collares) {
       const top = this.toLocal(c.E, c.N, c.Z);
-      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, c.prof, 12, 1, true), new THREE.MeshStandardMaterial({ color: 0x3a434c, roughness: 0.6 }));
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(1.65, 1.65, c.prof, 12, 1, true), new THREE.MeshStandardMaterial({ color: 0x152936, roughness: 0.6 }));
       shaft.position.set(top.x, c.Z - c.prof / 2, top.z);
       shaft.userData = { kind: 'pozo', id: c.id };
       grp.add(shaft); this.clipMats.add(shaft.material);
-      const head = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.6, 1.6, 20), new THREE.MeshStandardMaterial({ color: 0x16202a, roughness: 0.5 }));
+      const head = new THREE.Mesh(new THREE.CylinderGeometry(4, 4, 2.2, 20), new THREE.MeshStandardMaterial({ color: 0x16202a, roughness: 0.5 }));
       head.position.set(top.x, c.Z + 0.8, top.z);
       head.userData = { kind: 'pozo', id: c.id };
       grp.add(head); this.clipMats.add(head.material);
       for (const iv of intervalos.filter((v) => v.pozo === c.id)) {
         const len = Math.max(0.6, iv.a - iv.de);
-        const m = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, len, 16), new THREE.MeshStandardMaterial({ color: this.seamColor[iv.manto] || '#555', roughness: 0.55 }));
+        const m = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 3.6, len, 16), new THREE.MeshStandardMaterial({ color: this.seamColor[iv.manto] || '#555', roughness: 0.55 }));
         m.position.set(top.x, c.Z - iv.de - len / 2, top.z);
         m.userData = { kind: 'intervalo', pozo: c.id, iv };
         grp.add(m); this.clipMats.add(m.material);
@@ -732,7 +732,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.10, 0.13, 0.16), cm);`);
 
   viewPreset(name, animate = true) {
     const presets = {
-      pit: { target: [2, 184, -4], pos: [-210, 345, 235] },
+      pit: { target: [2, 184, -4], pos: [-145, 367, 156] },
       general: { target: [80, 200, 260], pos: [-760, 1150, 1500] },
       pad1: { target: [45, 165, 115], pos: [-330, 330, 360] },
     };
@@ -745,13 +745,13 @@ diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.10, 0.13, 0.16), cm);`);
     }
     const t = new THREE.Vector3(...p.target), pos = new THREE.Vector3(...p.pos);
     const aspect = (this.container.clientWidth || 1) / (this.container.clientHeight || 1);
-    const k = Math.min(1.75, Math.max(1, 1.35 / aspect));
+    const k = Math.min(2.3, Math.max(1, 1.02 / aspect));
     pos.sub(t).multiplyScalar(k).add(t);
     this.flyTo(t, pos, animate);
   }
 
   flyTo(target, pos, animate = true, zoom = null) {
-    const c = this.camera, ctl = this.controls;
+    cancelAnimationFrame(this.camFrame); const c = this.camera, ctl = this.controls;
     const t0 = ctl.target.clone(), p0 = c.position.clone();
     const z0 = c.zoom, z1 = zoom ?? c.zoom;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -765,9 +765,9 @@ diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.10, 0.13, 0.16), cm);`);
       ctl.target.lerpVectors(t0, target, e); c.position.lerpVectors(p0, pos, e);
       if (this.isPlan()) { c.zoom = z0 + (z1 - z0) * e; c.updateProjectionMatrix(); }
       ctl.update(); this.dirty = true;
-      if (t < 1) requestAnimationFrame(step);
+      if (t < 1) this.camFrame = requestAnimationFrame(step);
     };
-    requestAnimationFrame(step);
+    this.camFrame = requestAnimationFrame(step);
   }
 
   metersPerPixel() {

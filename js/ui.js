@@ -71,16 +71,16 @@ export class UI {
     const groups = [
       ['Terreno', [
         ['orto', 'Ortomosaico del vuelo', 'photo', true],
-        ['curvas', 'Curvas de nivel (2 m y 10 m)', 'contour', true],
+        ['curvas', 'Curvas de nivel (2 m y 10 m)', 'contour', false],
         ['regional', 'Terreno regional', 'photo', true],
       ]],
       ['Plan minero', [
         ['avance', 'Avance por mes (color)', 'ramp', true],
         ['diseno', 'Diseño final: crestas, pies y rampa', 'line:#16202a', true],
         ['meses', 'Polígonos mensuales (planos)', 'line:#c46a24', false],
-        ['titulo', 'Título minero FHD-161', 'dash:#16202a', true],
+        ['titulo', 'Límite del título', 'dash:#16202a', false],
         ['avance_solido', 'Volumen excavado en el mes (sólido)', 'fill:#e8ae55', false],
-        ['predio', 'Predio Vidal Flórez', 'line:#d39e00', true],
+        ['predio', 'Límite predial', 'line:#d39e00', false],
         ['secciones', 'Secciones A–A′ y B–B′', 'dash:#16202a', false],
         ['limite_vuelo', 'Límite del levantamiento', 'dash:#8a949d', false],
       ]],
@@ -90,9 +90,9 @@ export class UI {
         ['enpit', 'Carbón dentro del pit (sólidos)', 'seams', false],
         ['solidos', 'Modelo de mantos, bloques 1 y 2', 'seams', false],
         ['fallas', 'Superficies de falla', 'fill:#e3a39b', false],
-        ['trazas_mantos', 'Trazas de mantos (clic para ver el nombre)', 'line:#3a4046', true],
-        ['trazas_fallas', 'Trazas de fallas', 'line:#c0392b', true],
-        ['pozos', 'Pozos PAD 1 y PAD 2', 'fill:#16202a', true],
+        ['trazas_mantos', 'Trazas de mantos (clic para ver el nombre)', 'line:#3a4046', false],
+        ['trazas_fallas', 'Trazas de fallas', 'line:#c0392b', false],
+        ['pozos', 'Pozos PAD 1 y PAD 2', 'fill:#16202a', false],
       ]],
     ];
     const sw = (t) => {
@@ -123,7 +123,7 @@ export class UI {
     const maxT = Math.max(...seamsX.filter((m) => m.explotable).map((m) => m.en_pit_t));
     $('#right').innerHTML = `
       <section class="sec">
-        <div class="sec-h"><h2>Volúmenes y reservas</h2><span class="aside" id="scope">Pit A completo</span></div>
+        <div class="sec-h"><h2>Totales del diseño</h2><span class="aside" id="scope">Pit A completo</span></div>
         <div class="stats">
           <div class="stat"><div class="k">Excavación total</div><div class="v num">${fmt.n0(R.excavacion_m3)}<small>m³</small></div><div class="s" data-acc="exc"></div></div>
           <div class="stat"><div class="k">Carbón in situ</div><div class="v num">${fmt.n0(R.carbon_t)}<small>t</small></div><div class="s" data-acc="coal"></div></div>
@@ -298,11 +298,11 @@ export class UI {
       b.setAttribute('aria-current', String(k === s));
       const c = b.querySelector('[data-chip]');
       c.className = k === s ? 'chip now' : k < s ? 'st done' : 'st';
-      c.innerHTML = k === s ? 'En vista' : k < s ? '<svg width="16" height="16" viewBox="0 0 16 16" aria-label="Ejecutado"><circle cx="8" cy="8" r="7" fill="#eaf3ee"/><path d="M4.8 8.2 7 10.3 11.2 5.8" fill="none" stroke="#2f7d4f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>' : '<svg width="16" height="16" viewBox="0 0 16 16" aria-label="Pendiente"><circle cx="8" cy="8" r="6.2" fill="none" stroke="#c3cad0" stroke-width="1.5" stroke-dasharray="2.4 2"/></svg>';
+      c.innerHTML = k === s ? 'Activo' : k < s ? '<svg width="16" height="16" viewBox="0 0 16 16" aria-label="Anterior"><circle cx="8" cy="8" r="7" fill="#eaf3ee"/><path d="M4.8 8.2 7 10.3 11.2 5.8" fill="none" stroke="#2f7d4f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>' : '<svg width="16" height="16" viewBox="0 0 16 16" aria-label="Pendiente"><circle cx="8" cy="8" r="6.2" fill="none" stroke="#c3cad0" stroke-width="1.5" stroke-dasharray="2.4 2"/></svg>';
     });
     const m = s >= 1 ? this.seq[s - 1] : null;
     const seamTxt = m && m.carbon_t ? ' Carbón del mes: ' + ['M80', 'M90', 'M100'].filter((k) => m.mantos[k]).map((k) => `${k} ${fmt.n0(m.mantos[k].t)} t`).join(' · ') + '.' : '';
-    $('#month-text').innerHTML = m ? `<b style="color:var(--ink)">Mes ${s}.</b> ${esc(m.texto)}${seamTxt}` : 'Superficie del levantamiento con dron antes de la explotación. Las cifras de la derecha son las del pit completo.';
+    $('#month-text').innerHTML = m ? `<b style="color:var(--ink)">Mes ${s}.</b> ${esc(m.texto)}${seamTxt}` : 'Superficie del levantamiento con dron antes de la explotación. Los totales corresponden al diseño final.';
     document.querySelectorAll('.stop').forEach((b) => {
       const k = +b.dataset.s;
       b.classList.toggle('done', k < s);
@@ -314,7 +314,7 @@ export class UI {
     const cumW = m ? m.acum_est : 0;
     const cumT = m ? m.acum_t : 0;
     const pct = (a, b) => Math.round((a / b) * 100);
-    $('#scope').textContent = s === 0 ? 'Pit A completo · sin iniciar' : s === 6 ? 'Pit A completo · ejecutado' : `Pit A completo · al mes ${s}`;
+    $('#scope').textContent = s === 0 ? 'Pit A completo · sin iniciar' : s === 6 ? 'Pit A · diseño final' : `Pit A completo · al mes ${s}`;
     const acc = (k, html) => { const el = document.querySelector(`[data-acc="${k}"]`); if (el) el.innerHTML = html; };
     const line = (v, tot) => `Mes ${s}: <b class="num">${fmt.n0(v)}</b> · ${pct(v, tot)} %`;
     acc('exc', s ? line(cumExc, R.excavacion_m3) : 'Sin iniciar');
@@ -322,7 +322,7 @@ export class UI {
     acc('waste', s ? line(cumW, R.esteril_m3) : 'Sin iniciar');
     $('#tl-read').innerHTML = s === 0
       ? `<div class="a">Topografía original</div><div class="b">Vuelo con dron del 24 nov. 2026</div>`
-      : `<div class="a">Mes ${s} · <span class="num">${fmt.n0(cumT)}</span> t acumuladas</div><div class="b">${m.rd == null ? 'Preestriping, sin carbón' : `Relación del mes ${fmt.n1(m.rd)} · acumulada ${fmt.n1(m.rd_acum)} m³/t`}</div>`;
+      : `<div class="a">Mes ${s} · <span class="num">${fmt.n0(cumT)}</span> t acumuladas</div><div class="b">${m.rd == null ? 'Descapote inicial, sin carbón' : `Relación del mes ${fmt.n1(m.rd)} · acumulada ${fmt.n1(m.rd_acum)} m³/t`}</div>`;
     this.updateRuler(s);
     this.drawMonthChart(s);
     const rdNow = s === 0 ? null : m.rd_acum;
@@ -338,7 +338,7 @@ export class UI {
       <div class="dlg-h"><h2 id="info-title">Datos, fuentes y supuestos</h2><button class="btn small ghost" id="dlg-x" aria-label="Cerrar">${icon('close', 16)}</button></div>
       <div class="dlg-b">
         <h3>El proyecto</h3>
-        <p>${esc(P.titulo)}. ${esc(P.contrato)}, titular ${esc(P.titular)} (grupo ${esc(P.grupo)}). ${esc(P.sitio)}, ${esc(P.municipio)}. Explotación a cielo abierto por bancos descendentes de los mantos M80, M90 y M100 de la Formación Umir.</p>
+        <p>${esc(P.titulo)}. Explotación a cielo abierto por bancos descendentes de los mantos M80, M90 y M100.</p>
         <h3>Fuentes</h3>
         <ul>
           <li>${esc(P.vuelo)}. El modelo de superficie incluye las copas de los árboles (5 a 6 m).</li>
@@ -358,7 +358,7 @@ export class UI {
           <li>Herramientas a la derecha de la vista: identificar, distancia, altura, área y perfil. Esc cancela; doble clic o Enter cierra el área. Un clic sobre una traza muestra el nombre del manto.</li><li>El avión inicia la vista de vuelo; puede pausarla o salir con Esc.</li>
           <li>La línea de tiempo cambia la superficie del pit mes a mes y las cifras de la derecha.</li>
         </ul>
-        <p class="credit">Elaboró: Msc. Ing. Osney Izaquita · Geología SIG, INVERCOAL · Diciembre de 2026</p>
+        <p class="credit">Elaboró: Msc. Ing. Osney Izaquita · Geología SIG · Diciembre de 2026</p>
       </div>`;
     $('#dlg-x').onclick = () => $('#info-dialog').close();
   }

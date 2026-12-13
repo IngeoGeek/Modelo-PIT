@@ -3,53 +3,43 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Pit A · Predio Vidal Flórez · Visor de planeamiento minero</title>
-<meta name="description" content="Visor 3D del diseño del Pit A (mantos M80, M90 y M100) sobre el levantamiento con dron del predio Vidal Flórez, Contrato FHD-161, con secuencia mensual, volúmenes y relación de descapote.">
-<meta name="theme-color" content="#ffffff">
-<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="fonts/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/app.css?v=20261213b">
+<title>Pit A · Estudio de planeamiento minero</title>
+<meta name="description" content="Modelo 3D del pit, secuencia de explotación, mantos y análisis de producción.">
+<meta name="theme-color" content="#102d30">
+<link rel="icon" href="./marca.svg">
+<link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/estudio.css">
 <script type="importmap">
 { "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }
 </script>
 </head>
 <body>
 <header class="top">
-  <button class="btn ghost only-narrow" id="open-left" aria-controls="left" aria-expanded="false" title="Secuencia y capas"></button>
-  <div class="brand">
-    <img src="img/logo_invercoal.png" alt="INVERCOAL" width="111" height="26">
-    <span class="sep" aria-hidden="true"></span>
-    <div class="titles">
-      <h1>Pit A · Mantos M80, M90 y M100</h1>
-      <p>SRSS Resources Min S.A.S. · Contrato FHD-161 · Predio Vidal Flórez, sector PAD 1 · Landázuri, Santander</p>
-    </div>
-  </div>
-  <div class="seg" role="group" aria-label="Tipo de vista">
-    <button id="v-3d" aria-pressed="true"></button>
-    <button id="v-plan" aria-pressed="false"></button>
-  </div>
-  <div class="top-actions">
-    <button class="btn" id="btn-shot" title="Descargar una imagen de la vista"></button>
-    <button class="btn" id="btn-info"></button>
-    <button class="btn ghost only-narrow" id="open-right" aria-controls="right" aria-expanded="false" title="Volúmenes y reservas"></button>
-  </div>
-  <p class="mobile-sub">Pit A · SRSS Resources Min S.A.S. · Contrato FHD-161</p>
+ <div class="identity"><img src="marca.svg" width="38" height="38" alt=""><div><h1>PIT <span>Estudio</span></h1><small>Planeamiento minero</small></div></div>
+ <div class="project">Pit A <span> / </span> <b id="stage-name">Diseño final</b></div>
+ <div class="mode"><button id="technical" aria-pressed="true">Técnico</button><button id="present" aria-pressed="false">Presentación</button></div>
+ <div class="actions-top"><button id="btn-info" title="Datos y supuestos" aria-label="Datos y supuestos"></button><button id="btn-shot" title="Guardar imagen del modelo" aria-label="Guardar imagen"></button><button id="flight">Vuelo 3D</button></div>
 </header>
-
 <main class="layout">
-  <aside class="panel left" id="left" aria-label="Secuencia y capas">
-    <section class="sec">
-      <div class="sec-h"><h2>Secuencia de explotación</h2><span class="aside">Año 1</span></div>
-      <ol class="months" id="months"></ol>
-      <div class="month-text" id="month-text"></div>
-    </section>
-    <section class="sec" id="layers"></section>
-  </aside>
-
-  <section class="stage">
-    <div class="viewport" id="viewport">
-      <div class="labels" id="labels"></div>
-      <button class="compass" id="compass" title="Orientar al norte" aria-label="Orientar al norte">
+ <section class="workspace" id="workspace">
+  <nav id="tabs" aria-label="Panel del modelo"><button data-panel="summary" aria-pressed="true">Resumen</button><button data-panel="left" aria-pressed="false">Secuencia</button><button data-panel="layers" aria-pressed="false">Capas</button><button class="dismiss" aria-label="Cerrar panel">×</button></nav>
+  <div id="summary" class="pane"></div>
+  <div id="left" class="pane" hidden><section class="sec"><div class="sec-h"><h2>Secuencia de explotación</h2><span class="aside">Año 1</span></div><ol class="months" id="months"></ol><div id="month-text" class="month-text"></div></section></div>
+  <section class="pane sec" id="layers" hidden></section>
+  <aside class="pane" id="right" hidden></aside>
+  <div class="side-bottom"><button id="detail">Informe técnico</button><button id="csv" title="Descargar secuencia mensual en CSV">CSV ↓</button></div>
+ </section>
+ <button id="scrim" aria-label="Cerrar panel" hidden></button>
+ <section class="stage">
+   <div class="viewport" id="viewport">
+    <div class="viewbar">
+      <button id="panel-toggle" title="Mostrar u ocultar panel" aria-label="Mostrar u ocultar panel" aria-controls="workspace"></button>
+      <div class="seg" role="group" aria-label="Tipo de vista"><button id="v-3d" aria-pressed="true" aria-label="Modelo 3D"></button><button id="v-plan" aria-pressed="false" aria-label="Planta"></button></div>
+      <div id="presets" role="group" aria-label="Vistas rápidas"><button data-preset="pit" aria-pressed="true">Pit</button><button data-preset="mantos">Mantos</button><button data-preset="fallas">Fallas</button><button data-preset="pozos">Pozos</button></div>
+      <button id="full" title="Pantalla completa" aria-label="Pantalla completa"></button>
+    </div>
+    <div id="brief" hidden></div>
+    <div id="labels" class="labels"></div>
+    <button class="compass" id="compass" title="Orientar al norte" aria-label="Orientar al norte">
         <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
           <g id="compass-rose">
             <path d="M15 3 L19 15 L15 13.4 L11 15 Z" fill="#c0392b"/>
@@ -63,9 +53,9 @@
       <div class="card" id="tool-card" hidden></div>
       <div class="kpi-strip num" id="kpi-strip" aria-live="polite"></div>
       <div class="statusbar">
-        <div class="coords num" id="coords"><span class="idle">Pase el cursor sobre el modelo para ver E, N y cota</span></div>
+        <div class="coords num" id="coords"><span class="idle">Coordenadas locales · m</span></div>
         <div class="scalebar"><div class="bar" id="scale-bar"></div><span class="num" id="scale-lbl"></span></div>
-        <span class="crs">EPSG:3116</span>
+        <span class="crs">Local</span>
       </div>
     </div>
 
@@ -90,14 +80,14 @@
     </footer>
   </section>
 
-  <aside class="panel right" id="right" aria-label="Volúmenes y reservas"></aside>
+  <div hidden><button id="open-left"></button><button id="open-right"></button></div>
 </main>
 
 <dialog id="info-dialog" aria-labelledby="info-title"></dialog>
 
 <div class="loading" id="loading" role="status" aria-live="polite">
   <div class="box-l">
-    <img src="img/logo_invercoal.png" alt="" width="120" height="28">
+    <img src="marca.svg" alt="" width="54" height="54">
     <div class="msg" id="load-msg">Cargando la topografía del vuelo…</div>
     <div class="pbar"><i id="load-bar"></i></div>
     <div class="err" id="load-err" hidden></div>

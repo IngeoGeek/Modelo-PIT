@@ -89,7 +89,7 @@ export class Tools {
       if (raf) return;
       raf = requestAnimationFrame(() => { raf = 0; this.onHover(this.ndc(last)); });
     });
-    el.addEventListener('pointerleave', () => { $('#coords').innerHTML = '<span class="idle">Pase el cursor sobre el modelo para ver E, N y cota</span>'; });
+    el.addEventListener('pointerleave', () => { $('#coords').innerHTML = '<span class="idle">Coordenadas locales · m</span>'; });
     window.addEventListener('keydown', (e) => {
       if (e.target.closest('input, textarea, dialog[open]')) return;
       if (e.key === 'Escape' && this.onEscape?.()) return;
@@ -106,10 +106,11 @@ export class Tools {
     const p = this.S.pickTerrain(ndc);
     if (!p) return;
     const w = this.S.toWorld(p);
-    $('#coords').innerHTML = `<span><b>E</b>${fmt.n1(w.E)}</span><span><b>N</b>${fmt.n1(w.N)}</span><span><b>Z</b>${fmt.n1(w.Z)} m</span>`;
+    $('#coords').innerHTML = `<span><b>X</b>${fmt.n1(w.E)}</span><span><b>Y</b>${fmt.n1(w.N)}</span><span><b>Z</b>${fmt.n1(w.Z)} m</span>`;
   }
 
   onClick(ndc) {
+    if (document.body.classList.contains('presenting')) return;
     if (this.tool === 'identify') return this.identify(ndc);
     const hit = this.S.pick(ndc);
     if (!hit) return;
@@ -331,7 +332,7 @@ export class Tools {
     const M = this.meta, S = this.S;
     const w = S.toWorld(hit.point);
     let title = '', sw = null, rows = [];
-    const coord = [['Este', fmt.n1(w.E)], ['Norte', fmt.n1(w.N)], ['Cota', fmt.n2(w.Z) + ' m']];
+    const coord = [['X local', fmt.n1(w.E)], ['Y local', fmt.n1(w.N)], ['Cota', fmt.n2(w.Z) + ' m']];
     const o = hit.object;
     if (hit.kind === 'terreno') {
       const inPit = S.inGrid(S.gP, w.E, w.N);
@@ -356,7 +357,7 @@ export class Tools {
         ]);
       } else {
         title = 'Terreno del levantamiento';
-        rows = coord.concat([['Título minero FHD-161', inTit ? 'Dentro' : 'Fuera'], ['Predio Vidal Flórez', inPredio ? 'Dentro' : 'Fuera'],
+        rows = coord.concat([['Límite del título', inTit ? 'Dentro' : 'Fuera'], ['Límite predial', inPredio ? 'Dentro' : 'Fuera'],
           [null, 'Modelo de superficie del vuelo del 24 nov. 2026; incluye las copas de los árboles (5 a 6 m).', true]]);
       }
       const dot = this.mkDotSel(hit.point);
@@ -397,7 +398,7 @@ export class Tools {
       const m = M.mantos.find((x) => x.id === o.userData.id);
       title = `Manto ${a.manto} · ${a.bloque}`; sw = m.color;
       rows = [['Rumbo / buzamiento', a.rumbo], ['Espesor real', fmt.n2(a.espesor) + ' m'], ['Volumen del sólido', fmt.n0(a.vol) + ' m³'],
-        ['Toneladas (1,33 t/m³)', fmt.n0(a.t) + ' t'], ['Dentro del predio Vidal', fmt.n0(a.t_predio) + ' t'],
+        ['Toneladas (1,33 t/m³)', fmt.n0(a.t) + ' t'], ['Dentro del predio', fmt.n0(a.t_predio) + ' t'],
         a.techo_pad1 != null ? ['Techo en PAD 1', fmt.n2(a.techo_pad1) + ' m de prof.'] : null,
         [null, 'Origen del buzamiento: ' + esc(a.origen) + '. Sólido hasta la cota −150 y dentro del límite del vuelo.', true]].concat(coord);
       this.sel = { restore: this.highlight(o) };
@@ -411,7 +412,7 @@ export class Tools {
       const id = hit.kind === 'pozo' ? o.userData.id : o.userData.pozo;
       const c = M.sondajes.collares.find((x) => x.id === id);
       title = `Pozo ${id}`; sw = '#16202a';
-      rows = [['Este', fmt.n1(c.E)], ['Norte', fmt.n1(c.N)], ['Cota del collar', fmt.n2(c.Z) + ' m'], ['Profundidad', fmt.n0(c.prof) + ' m (vertical)']];
+      rows = [['X local', fmt.n1(c.E)], ['Y local', fmt.n1(c.N)], ['Cota del collar', fmt.n2(c.Z) + ' m'], ['Profundidad', fmt.n0(c.prof) + ' m (vertical)']];
       if (hit.kind === 'intervalo') {
         const iv = o.userData.iv;
         title = `${id} · manto ${iv.manto}`; sw = M.mantos.find((x) => x.id === iv.manto)?.color;
@@ -551,7 +552,7 @@ export class Tools {
     const body = $('#profile-body');
     const W = body.clientWidth, H = body.clientHeight;
     if (W < 50 || H < 50) return;
-    const ml = 54, mr = 18, mt = 26, mb = 28;
+    const ml = 54, mr = 18, mt = W < 760 ? 46 : 26, mb = 28;
     const sm = P.samples.filter((s) => !Number.isNaN(s.z0));
     let zmin = Math.min(...sm.map((s) => Math.min(s.zc, s.z0))), zmax = Math.max(...sm.map((s) => s.z0));
     for (const c of P.cuts) for (let i = 0; i < c.segs.length; i += 2) { if (c.segs[i] >= 0 && c.segs[i] <= P.L) { /* incluye mantos visibles en el rango */ } }
@@ -589,7 +590,7 @@ export class Tools {
     }
     const seamIds = [...new Set(P.cuts.filter((c) => c.kind === 'solido').map((c) => c.id))];
     const order = SEAM_ORDER.filter((s) => seamIds.includes(s));
-    const legend = order.map((id, i) => `<g transform="translate(${ml + i * 50},${mt - 20})"><rect width="12" height="4" y="4" fill="${this.S.seamColor[id]}"/><text x="16" y="10" font-size="10.5" fill="#44505b">${id}</text></g>`).join('');
+    const legend = order.map((id, i) => `<g transform="translate(${(W < 760 ? 14 : ml) + i * Math.min(50,(W-26)/order.length)},${W < 760 ? 3 : mt - 20})"><rect width="12" height="4" y="4" fill="${this.S.seamColor[id]}"/><text x="16" y="10" font-size="10.5" fill="#44505b">${id}</text></g>`).join('');
     body.querySelector('svg')?.remove();
     body.insertAdjacentHTML('afterbegin', `
       <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Perfil del terreno, del pit y de los mantos">
@@ -606,7 +607,7 @@ export class Tools {
         </g>
         <rect x="${ml + off}" y="${mt}" width="${iwUsed}" height="${ih}" fill="none" stroke="#e1e5e9"/>
         ${legend}
-        <g font-size="10.5" fill="#44505b" transform="translate(${W - mr - 330},${mt - 20})">
+        <g font-size="10.5" fill="#44505b" transform="translate(${Math.max(4,W - mr - 330)},${mt - 20})">
           <line x1="0" x2="16" y1="7" y2="7" stroke="#16202a" stroke-width="2"/><text x="20" y="10">Superficie actual</text>
           <line x1="112" x2="128" y1="7" y2="7" stroke="#8a949d" stroke-width="1.4" stroke-dasharray="2 2"/><text x="132" y="10">Original</text>
           <line x1="184" x2="200" y1="7" y2="7" stroke="#1f4e8c" stroke-width="1.3" stroke-dasharray="4 3"/><text x="204" y="10">Pit final</text>

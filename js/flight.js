@@ -60,6 +60,7 @@ export class Flight {
     document.querySelector('#viewport').classList.add('flying');
     S.controls.enabled = false;
     this.opts.onStart?.();
+    cancelAnimationFrame(S.camFrame);
     this.prev = performance.now();
     const step = (now) => {
       if (!this.active) return;
@@ -78,6 +79,8 @@ export class Flight {
     const p = this.pos.getPoint(u), q = this.tgt.getPoint(u);
     const h = S.heightLocal(p.x, p.z);
     if (!Number.isNaN(h) && p.y < h + 14) p.y = h + 14; // nunca bajo el terreno
+    const aspect=S.container.clientWidth/S.container.clientHeight;
+    p.sub(q).multiplyScalar(Math.max(1,1.09/aspect)).add(q);
     S.camera.position.copy(p);
     S.controls.target.copy(q);
     S.camera.lookAt(q);
