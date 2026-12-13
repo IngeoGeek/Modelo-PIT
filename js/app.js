@@ -1,8 +1,8 @@
-import { loadAll, fmt } from './data.js';
-import { PitScene } from './scene.js';
-import { UI } from './ui.js';
-import { Tools } from './tools.js';
-import { Flight } from './flight.js';
+import { loadAll, fmt } from './data.js?v=20261213b';
+import { PitScene } from './scene.js?v=20261213b';
+import { UI } from './ui.js?v=20261213b';
+import { Tools } from './tools.js?v=20261213b';
+import { Flight } from './flight.js?v=20261213b';
 
 const $ = (s) => document.querySelector(s);
 

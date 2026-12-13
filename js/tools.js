@@ -2,9 +2,9 @@
 import * as THREE from 'three';
 import { Line2 } from 'three/addons/lines/Line2.js';
 import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
-import { fmt } from './data.js';
-import { icon } from './icons.js';
-import { SEAM_ORDER } from './scene.js';
+import { fmt } from './data.js?v=20261213b';
+import { icon } from './icons.js?v=20261213b';
+import { SEAM_ORDER } from './scene.js?v=20261213b';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

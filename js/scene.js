@@ -8,7 +8,7 @@ import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
-import { decodeGrid } from './data.js';
+import { decodeGrid } from './data.js?v=20261213b';
 
 export const SEAM_ORDER = ['M80', 'M90', 'M95', 'M100', 'M109', 'M110', 'M115', 'M116', 'M117', 'M118', 'M119', 'M120'];
 
