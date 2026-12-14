@@ -4,6 +4,8 @@ Visor web 3D del diseño minero del **Pit A** (mantos M80, M90 y M100) sobre el 
 
 **Ver en línea:** https://ingeogeek.github.io/Modelo-PIT/
 
+- Tres modos de visualización: **Realista** (gerencia y socios: sol con sombras, oclusión ambiental, roca con estratos, carbón oscuro en las paredes, rampa como vía con berma y ortofoto con color natural), **Técnica** (avance por mes, curvas, crestas, pies y rampa) y **Geológica** (mantos con su color, trazas y fallas). Recorrido técnico con paradas en la rampa, los mantos de la pared, el fondo y PAD 1.
+
 ## Qué muestra
 
 - Topografía del vuelo del 24 nov. 2026 con el ortomosaico de 0,3 m.

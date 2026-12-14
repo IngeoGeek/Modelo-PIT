@@ -1,8 +1,8 @@
-import { loadAll, fmt } from './data.js?v=20261213c';
-import { PitScene } from './scene.js?v=20261213c';
-import { UI } from './ui.js?v=20261213c';
-import { Tools } from './tools.js?v=20261213c';
-import { Flight } from './flight.js?v=20261213c';
+import { loadAll, fmt } from './data.js?v=20261214a';
+import { PitScene } from './scene.js?v=20261214a';
+import { UI } from './ui.js?v=20261214a';
+import { Tools } from './tools.js?v=20261214a';
+import { Flight } from './flight.js?v=20261214a';
 
 const $ = (s) => document.querySelector(s);
 
@@ -58,10 +58,10 @@ async function main() {
   const flight = new Flight(S, {
     onState: (s) => setState(s),
     onNeed3D: () => document.querySelector('#v-3d').click(),
-    onStart: () => { stopPlay(); tools.setTool('identify'); tools.hideIdentify(); document.querySelector('[data-view=vuelo]')?.setAttribute('aria-pressed', 'true'); },
-    onEnd: () => document.querySelector('[data-view=vuelo]')?.setAttribute('aria-pressed', 'false'),
+    onStart: () => { stopPlay(); tools.setTool('identify'); tools.hideIdentify(); document.querySelector(`[data-view=${flight.kind}]`)?.setAttribute('aria-pressed', 'true'); },
+    onEnd: () => document.querySelectorAll('[data-view=vuelo],[data-view=tecnico]').forEach((b) => b.setAttribute('aria-pressed', 'false')),
   });
-  tools.onFlight = () => (flight.active ? flight.stop() : flight.start());
+  tools.onFlight = (k = 'vuelo') => (flight.active ? flight.stop() : flight.start(k));
   tools.onEscape = () => { if (flight.active) { flight.stop(); return true; } return false; };
   S.renderer.domElement.addEventListener('pointerdown', () => { if (flight.active && !flight.paused) flight.togglePause(); });
 
@@ -76,7 +76,26 @@ async function main() {
   }
   // estados iniciales de capas
   for (const [k, v] of Object.entries(ui.layerDefaults)) ui.h.onLayer(k, v);
+  // modos de visualización: cada uno fija el aspecto y las capas que más le sirven; las capas se pueden cambiar después
+  const MODE_LAYERS = {
+    realista: { orto: true, curvas: false, avance: false, diseno: false, rampa_mes: false, trazas_mantos: false, trazas_fallas: false, paredes: true, meses: false, fallas: false },
+    tecnico: { orto: true, curvas: true, avance: true, diseno: true, rampa_mes: true, trazas_mantos: true, trazas_fallas: true, paredes: true, fallas: false },
+    geologico: { orto: true, curvas: true, avance: false, diseno: false, rampa_mes: false, trazas_mantos: true, trazas_fallas: true, paredes: true, meses: false },
+  };
+  const setMode = (m) => {
+    S.setMode(m);
+    document.body.dataset.mode = m;
+    for (const [k, v] of Object.entries(MODE_LAYERS[m])) ui.setLayerChecked(k, v);
+    document.querySelectorAll('#mode-seg [data-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === m)));
+    try { localStorage.setItem('pitA.modo', m); } catch (e) { /* sin almacenamiento */ }
+  };
+  document.querySelectorAll('#mode-seg [data-mode]').forEach((b) => (b.onclick = () => setMode(b.dataset.mode)));
+  let modo0 = 'realista';
+  try { modo0 = localStorage.getItem('pitA.modo') || 'realista'; } catch (e) { /* sin almacenamiento */ }
+  const qm = new URLSearchParams(location.search).get('modo');
+  if (MODE_LAYERS[qm]) modo0 = qm;
   setState(6, false);
+  setMode(MODE_LAYERS[modo0] ? modo0 : 'realista');
 
   function startPlay() {
     playing = true; ui.setPlaying(true);
@@ -127,7 +146,7 @@ async function main() {
   loop();
   window.addEventListener('resize', () => ui.update(S.state));
   $('#loading').classList.add('gone');
-  window.__pit = { S, ui, tools, flight };
+  window.__pit = { S, ui, tools, flight, setMode };
 }
 
 function showError(e) {

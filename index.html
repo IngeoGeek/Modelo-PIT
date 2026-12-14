@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/app.css?v=20261213c">
+<link rel="stylesheet" href="css/app.css?v=20261214a">
 <script type="importmap">
 { "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }
 </script>
@@ -27,6 +27,11 @@
   <div class="seg" role="group" aria-label="Tipo de vista">
     <button id="v-3d" aria-pressed="true"></button>
     <button id="v-plan" aria-pressed="false"></button>
+  </div>
+  <div class="seg mode-seg" role="group" aria-label="Modo de visualización" id="mode-seg">
+    <button data-mode="realista" aria-pressed="true" title="Vista realista para gerencia y socios">Realista</button>
+    <button data-mode="tecnico" aria-pressed="false" title="Avance por mes, curvas y diseño para ingeniería">Técnica</button>
+    <button data-mode="geologico" aria-pressed="false" title="Mantos con su color, trazas y fallas">Geológica</button>
   </div>
   <div class="top-actions">
     <button class="btn" id="btn-shot" title="Descargar una imagen de la vista"></button>
@@ -104,6 +109,6 @@
   </div>
 </div>
 
-<script type="module" src="js/app.js?v=20261213c"></script>
+<script type="module" src="js/app.js?v=20261214a"></script>
 </body>
 </html>

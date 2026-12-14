@@ -1,6 +1,6 @@
 // Paneles: secuencia, capas, volúmenes, gráficas, línea de tiempo y diálogo de datos.
-import { fmt } from './data.js?v=20261213c';
-import { icon } from './icons.js?v=20261213c';
+import { fmt } from './data.js?v=20261214a';
+import { icon } from './icons.js?v=20261214a';
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -282,11 +282,11 @@ export class UI {
   buildLegend() {
     const M = this.meta;
     $('#legend-float').innerHTML = `
-      <span class="it" style="color:var(--ink-3)">Avance</span>
-      ${[1, 2, 3, 4, 5, 6].map((i) => `<span class="it"><i class="sw" style="background:${this.cols[i]}"></i>${i}</span>`).join('')}
-      <span style="width:1px;height:14px;background:var(--line)"></span>
-      <span class="it"><i class="sw" style="background:#2b3035"></i>Manto en superficie</span>
-      <span style="width:1px;height:14px;background:var(--line)"></span>
+      <span class="it lg-av" style="color:var(--ink-3)">Avance</span>
+      ${[1, 2, 3, 4, 5, 6].map((i) => `<span class="it lg-av"><i class="sw" style="background:${this.cols[i]}"></i>${i}</span>`).join('')}
+      <span class="lg-av" style="width:1px;height:14px;background:var(--line)"></span>
+      <span class="it lg-wall"><i class="sw lg-wall-sw"></i>Carbón en las paredes</span>
+      <span class="lg-wall" style="width:1px;height:14px;background:var(--line)"></span>
       <span class="it" style="color:var(--ink-3)">Sólidos</span>
       ${['M80', 'M90', 'M100'].map((id) => `<span class="it"><i class="sw" style="background:${M.mantos.find((m) => m.id === id).color}"></i>${id}</span>`).join('')}`;
   }

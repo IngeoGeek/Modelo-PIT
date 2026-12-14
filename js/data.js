@@ -1,13 +1,13 @@
 // Carga de datos con progreso
 const FILES = [
-  ['meta', 'data/meta.json?v=20261213c', 'json', 'Leyendo el diseño del pit…'],
-  ['lineas', 'data/lineas.json?v=20261213c', 'json', 'Leyendo las líneas de diseño…'],
-  ['regional', 'data/terreno_regional.bin?v=20261213c', 'bin', 'Cargando la topografía del vuelo…'],
-  ['medio', 'data/terreno_medio.bin?v=20261213c', 'bin', 'Cargando la topografía del vuelo…'],
-  ['pit', 'data/pit_meses.bin?v=20261213c', 'bin', 'Cargando las superficies mensuales del pit…'],
-  ['pitMantos', 'data/pit_mantos_tex.bin?v=20261213c', 'bin', 'Cargando los mantos en las paredes…'],
-  ['glb', 'data/modelo.glb?v=20261213c', 'bin', 'Cargando el modelo de mantos y fallas…'],
-  ['glbSeq', 'data/secuencia.glb?v=20261213c', 'bin', 'Cargando los sólidos de cada mes…'],
+  ['meta', 'data/meta.json?v=20261214a', 'json', 'Leyendo el diseño del pit…'],
+  ['lineas', 'data/lineas.json?v=20261214a', 'json', 'Leyendo las líneas de diseño…'],
+  ['regional', 'data/terreno_regional.bin?v=20261214a', 'bin', 'Cargando la topografía del vuelo…'],
+  ['medio', 'data/terreno_medio.bin?v=20261214a', 'bin', 'Cargando la topografía del vuelo…'],
+  ['pit', 'data/pit_meses.bin?v=20261214a', 'bin', 'Cargando las superficies mensuales del pit…'],
+  ['pitMantos', 'data/pit_mantos_tex.bin?v=20261214a', 'bin', 'Cargando los mantos en las paredes…'],
+  ['glb', 'data/modelo.glb?v=20261214a', 'bin', 'Cargando el modelo de mantos y fallas…'],
+  ['glbSeq', 'data/secuencia.glb?v=20261214a', 'bin', 'Cargando los sólidos de cada mes…'],
 ];
 
 export async function loadAll(onProgress) {
@@ -21,8 +21,8 @@ export async function loadAll(onProgress) {
     out[key] = kind === 'json' ? await r.json() : await r.arrayBuffer();
     step(msg);
   }));
-  out.ortoRegional = await loadImage('data/orto_regional.jpg?v=20261213c'); step('Cargando el ortomosaico…');
-  out.ortoMedio = await loadImage('data/orto_medio.jpg?v=20261213c'); step('Cargando el ortomosaico…');
+  out.ortoRegional = await loadImage('data/orto_regional.jpg?v=20261214a'); step('Cargando el ortomosaico…');
+  out.ortoMedio = await loadImage('data/orto_medio.jpg?v=20261214a'); step('Cargando el ortomosaico…');
   return out;
 }
 

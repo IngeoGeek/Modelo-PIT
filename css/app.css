@@ -569,3 +569,20 @@ dialog[open] { animation: card-in .3s var(--ease); }
 .promo .brand img, .promo .brand .sep, .promo .statusbar, .promo #btn-info, .promo #btn-shot, .promo .mobile-sub { display: none !important; }
 .promo .layer:has(input[data-k="titulo"]), .promo .layer:has(input[data-k="predio"]) { display: none; }
 .promo.film *, .promo.film *::before, .promo.film *::after { transition: none !important; animation: none !important; }
+
+/* ---------- modos de visualización ---------- */
+.mode-seg button { padding: 0 11px; }
+.lg-wall-sw { background: #2b3035; }
+[data-mode="realista"] .lg-av { display: none; }
+[data-mode="realista"] .lg-wall-sw { background: #141517; }
+[data-mode="geologico"] .lg-av, [data-mode="geologico"] .lg-wall { display: none; }
+/* anotaciones técnicas discretas sobre la escena realista */
+[data-mode="realista"] .lbl {
+  background: rgba(18, 24, 30, .66); border-color: transparent; color: #f4f2ee;
+  font-size: 10.5px; font-weight: 560; letter-spacing: .02em; padding: 2px 6px;
+  backdrop-filter: blur(3px);
+}
+[data-mode="realista"] .lbl.meas { background: var(--ink); }
+[data-mode="realista"] .viewport { background: #dfe4e6; }
+@media (max-width: 1100px) { .mode-seg button { padding: 0 8px; font-size: 12px; } }
+@media (max-width: 720px) { .mode-seg { order: 11; flex-basis: 100%; justify-content: stretch; } .mode-seg button { flex: 1; height: 26px; justify-content: center; } :root { --head-h: 108px; } }

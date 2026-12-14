@@ -8,7 +8,7 @@ import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
-import { decodeGrid } from './data.js?v=20261213c';
+import { decodeGrid } from './data.js?v=20261214a';
 
 export const SEAM_ORDER = ['M80', 'M90', 'M95', 'M100', 'M109', 'M110', 'M115', 'M116', 'M117', 'M118', 'M119', 'M120'];
 
@@ -55,10 +55,23 @@ export class PitScene {
     this.scene.add(hemi);
     const sun = new THREE.DirectionalLight(0xffffff, 1.9);
     sun.position.set(-0.75, 1.05, -0.55); // desde el NW, como el sombreado clásico
-    this.scene.add(sun);
+    this.scene.add(sun); this.scene.add(sun.target);
     const fill = new THREE.DirectionalLight(0xffffff, 0.35);
     fill.position.set(0.6, 0.5, 0.8);
     this.scene.add(fill);
+    this.lights = { hemi, sun, fill };
+    // sombras del sol solo sobre el pit y su entorno
+    r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+    const sc = sun.shadow.camera; sc.left = -330; sc.right = 330; sc.top = 330; sc.bottom = -330; sc.near = 10; sc.far = 2400;
+    sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.9;
+    // cielo y bruma para el modo realista
+    const cv = document.createElement('canvas'); cv.width = 2; cv.height = 256;
+    const cx = cv.getContext('2d'), gr = cx.createLinearGradient(0, 0, 0, 256);
+    gr.addColorStop(0, '#9fb3c6'); gr.addColorStop(0.55, '#cdd8e1'); gr.addColorStop(1, '#e6e9e8');
+    cx.fillStyle = gr; cx.fillRect(0, 0, 2, 256);
+    this.skyTex = new THREE.CanvasTexture(cv); this.skyTex.colorSpace = THREE.SRGBColorSpace;
+    this.fog = new THREE.Fog(0xdfe4e6, 1400, 5200);
+    this.mode = 'tecnico';
 
     this.clipPlane = new THREE.Plane(new THREE.Vector3(1, 0, 0), 0);
     this.clipOn = false;
@@ -96,23 +109,54 @@ export class PitScene {
       uRock: { value: new THREE.Color('#cdc5b8') },
       uOrtho: { value: 1 },
       uPlain: { value: new THREE.Color('#ece9e2') },
+      uReal: { value: 0 },
+      uAO: { value: 0 },
+      uCur: { value: 6 },
+      uRoad: { value: this.roadTex },
+      uRoadBox: { value: this.roadBox },
     };
     if (isPit) Object.assign(u, this.seamUniforms());
     m.userData.u = u;
     m.customProgramCacheKey = () => (isPit ? 'terrain-pit' : 'terrain');
     m.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, u);
-      const vdecl = isPit ? 'attribute float aExc; attribute float aMonth;\n' : '';
+      const vdecl = (isPit ? 'attribute float aExc; attribute float aMonth;\n' : '') + 'attribute float aAO;\n';
       sh.vertexShader = sh.vertexShader
         .replace('#include <common>', `#include <common>
-${vdecl}varying float vExc; varying float vMonth; varying vec3 vPos;`)
+${vdecl}varying float vExc; varying float vMonth; varying vec3 vPos; varying vec3 vNrm; varying float vAO;`)
         .replace('#include <begin_vertex>', `#include <begin_vertex>
 ${isPit ? 'vExc = aExc; vMonth = aMonth;' : 'vExc = 0.0; vMonth = 0.0;'}
-vPos = position;`);
+vPos = position; vNrm = normal; vAO = aAO;`);
       sh.fragmentShader = sh.fragmentShader
         .replace('#include <common>', `#include <common>
 uniform vec3 uMonthCol[7]; uniform float uSeq; uniform float uSeamOn; uniform float uExcOn; uniform float uContours;
 uniform vec3 uRock; uniform float uOrtho; uniform vec3 uPlain;
+uniform float uReal; uniform float uAO; uniform float uCur; uniform sampler2D uRoad; uniform vec4 uRoadBox;
+varying vec3 vNrm; varying float vAO;
+vec3 lin(vec3 c) { return pow(c, vec3(2.2)); }
+float h3(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float vn(vec3 x) {
+  vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(h3(i), h3(i + vec3(1, 0, 0)), f.x), mix(h3(i + vec3(0, 1, 0)), h3(i + vec3(1, 1, 0)), f.x), f.y),
+             mix(mix(h3(i + vec3(0, 0, 1)), h3(i + vec3(1, 0, 1)), f.x), mix(h3(i + vec3(0, 1, 1)), h3(i + vec3(1, 1, 1)), f.x), f.y), f.z);
+}
+float fbm(vec3 p) { float a = 0.5, t = 0.0; for (int i = 0; i < 4; i++) { t += a * vn(p); p *= 2.03; a *= 0.5; } return t; }
+// roca expuesta: estratos de arenisca, limolita y lutita, grano fino y pisos de banco compactados
+vec3 rockReal(vec3 P, vec3 N) {
+  float st = P.y + fbm(P * 0.035) * 2.4;
+  float idx = floor(st / 1.4);
+  float band = fract(st / 1.4);
+  float kind = h3(vec3(idx, 3.1, 7.7));
+  vec3 sand = lin(vec3(0.64, 0.59, 0.51)), silt = lin(vec3(0.58, 0.55, 0.50)), shale = lin(vec3(0.49, 0.48, 0.45));
+  vec3 c = kind < 0.4 ? sand : (kind < 0.75 ? silt : shale);
+  c *= 0.93 + 0.12 * h3(vec3(idx, 9.2, 1.3));
+  c = mix(c, c * 0.88, smoothstep(0.88, 1.0, band));                  // contacto entre estratos
+  float grain = fbm(P * vec3(0.9, 2.6, 0.9));
+  c *= 0.84 + 0.30 * grain;
+  float flatF = smoothstep(0.78, 0.95, N.y);
+  vec3 floorC = lin(vec3(0.60, 0.57, 0.52)) * (0.88 + 0.22 * fbm(P * vec3(0.25, 0.0, 0.25) + 4.0));
+  return mix(c, floorC, flatF);
+}
 ${isPit ? 'uniform sampler2D uSeamTex0; uniform sampler2D uSeamTex1; uniform sampler2D uSeamTex2; uniform vec3 uSeamCol[6]; uniform vec4 uSeamBox;' : ''}
 varying float vExc; varying float vMonth; varying vec3 vPos;
 ${isPit ? `vec3 seamMix(vec3 base, float zz, float aa, vec2 rf, vec3 col) {
@@ -120,10 +164,20 @@ ${isPit ? `vec3 seamMix(vec3 base, float zz, float aa, vec2 rf, vec3 col) {
   return mix(base, col, k);
 }` : ''}`)
         .replace('#include <map_fragment>', `#include <map_fragment>
+if (uReal > 0.5) { // colorimetría natural de la ortofoto
+  float lum = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+  diffuseColor.rgb = mix(vec3(lum), diffuseColor.rgb, 0.74) * vec3(1.03, 1.0, 0.95);
+  diffuseColor.rgb = pow(diffuseColor.rgb, vec3(1.06)) * 1.04;
+}
 diffuseColor.rgb = mix(uPlain, diffuseColor.rgb, uOrtho);
 float ex = clamp(vExc, 0.0, 1.0) * uExcOn;
 int mi = int(clamp(floor(vMonth + 0.5), 0.0, 6.0));
 vec3 rock = mix(uRock, uMonthCol[mi], uSeq * step(0.5, vMonth));
+if (uReal > 0.5) {
+  rock = rockReal(vPos, normalize(vNrm));
+  if (abs(vMonth - uCur) < 0.5 && uCur > 0.5) rock = rock * 1.16 + lin(vec3(0.09, 0.06, 0.0));   // corte fresco del mes
+  rock = mix(rock, uMonthCol[mi] * 0.7 + rock * 0.3, uSeq * step(0.5, vMonth) * 0.6);
+}
 diffuseColor.rgb = mix(diffuseColor.rgb, rock, ex);
 ${isPit ? `if (uSeamOn > 0.5 && ex > 0.02) {
   vec2 suv = vec2((vPos.x - uSeamBox.x) / uSeamBox.z, (uSeamBox.y - vPos.z) / uSeamBox.w);
@@ -135,13 +189,27 @@ ${isPit ? `if (uSeamOn > 0.5 && ex > 0.02) {
   c = seamMix(c, zz, aa, s2.xy, uSeamCol[4]); c = seamMix(c, zz, aa, s2.zw, uSeamCol[5]);
   diffuseColor.rgb = mix(diffuseColor.rgb, c, ex);
 }` : ''}
+${isPit ? `if (uReal > 0.5 && ex > 0.02) {
+  vec2 ruv = vec2((vPos.x - uRoadBox.x) / uRoadBox.z, (uRoadBox.y - vPos.z) / uRoadBox.w);
+  vec4 rd = texture(uRoad, ruv);
+  if (rd.g > 0.01) {
+    float d = rd.r * 8.0;                                              // vía de 12,5 m con berma de seguridad
+    vec3 road = lin(vec3(0.46, 0.43, 0.39)) * (0.86 + 0.24 * fbm(vPos * 0.45));
+    road *= 1.0 - 0.3 * exp(-pow((d - 2.4) / 0.6, 2.0));            // huellas de las volquetas
+    float berm = smoothstep(5.0, 5.6, d) * (1.0 - smoothstep(6.2, 6.9, d));
+    road = mix(road, lin(vec3(0.68, 0.64, 0.57)) * (0.9 + 0.2 * fbm(vPos * 1.3)), berm);
+    float w = rd.g * (1.0 - smoothstep(6.6, 7.4, d));
+    diffuseColor.rgb = mix(diffuseColor.rgb, road, w * ex);
+  }
+}` : ''}
 float vElev = vPos.y;
 float e2 = vElev * 0.5; float w2 = max(fwidth(e2), 1e-4);
 float l2 = 1.0 - smoothstep(0.0, w2 * 1.2, abs(fract(e2 - 0.5) - 0.5));
 float e10 = vElev * 0.1; float w10 = max(fwidth(e10), 1e-4);
 float l10 = 1.0 - smoothstep(0.0, w10 * 1.5, abs(fract(e10 - 0.5) - 0.5));
 float cm = uContours * max(l2 * 0.20 * (1.0 - ex), l10 * 0.42 * (1.0 - 0.55 * ex));
-diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.10, 0.13, 0.16), cm);`);
+diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.10, 0.13, 0.16), cm);
+diffuseColor.rgb *= mix(1.0, vAO, uAO);`);
     };
     this.clipMats.add(m);
     return m;
@@ -178,6 +246,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.10, 0.13, 0.16), cm);`);
     geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
     geo.setIndex(new THREE.BufferAttribute(new Uint32Array(idx), 1));
     geo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(nx * ny * 3), 3));
+    geo.setAttribute('aAO', new THREE.BufferAttribute(new Float32Array(nx * ny).fill(1), 1));
     this.gridNormals(geo, g, Z);
     return geo;
   }
@@ -233,6 +302,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.10, 0.13, 0.16), cm);`);
     const holeM = { i0: Math.round((P.x0 - M.x0) / M.dx), j0: Math.round((P.y0 - M.y0) / M.dx) };
     holeM.i1 = holeM.i0 + Math.round(((P.nx - 1) * P.dx) / M.dx); holeM.j1 = holeM.j0 + Math.round(((P.ny - 1) * P.dx) / M.dx);
 
+    this.buildRoadTex();
     this.matR = this.terrainMaterial(texR, false);
     this.matM = this.terrainMaterial(texM, false);
     this.matP = this.terrainMaterial(texM, true);
@@ -243,7 +313,10 @@ diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.10, 0.13, 0.16), cm);`);
     gP.setAttribute('aExc', new THREE.BufferAttribute(new Float32Array(np), 1));
     gP.setAttribute('aMonth', new THREE.BufferAttribute(new Float32Array(np), 1));
     this.meshP = new THREE.Mesh(gP, this.matP);
-    for (const m of [this.meshR, this.meshM, this.meshP]) { m.userData.kind = 'terreno'; this.scene.add(m); }
+    for (const m of [this.meshR, this.meshM, this.meshP]) { m.userData.kind = 'terreno'; m.receiveShadow = true; this.scene.add(m); }
+    this.meshM.castShadow = true; this.meshP.castShadow = true;
+    this.gridAO(this.meshR.geometry, R, this.ZR, [6, 15, 30, 60]);
+    this.gridAO(this.meshM.geometry, M, this.ZM, [2, 5, 10, 20, 40]);
     this.terrainMats = [this.matR, this.matM, this.matP];
   }
 
@@ -254,12 +327,29 @@ diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.10, 0.13, 0.16), cm);`);
     this.seamTexT = T;
     this.seamData = []; // por capa: Float32 (n*4), valores = cota
     this.seamTex = [];
+    // suavizado 3×3 (dos pasadas) del techo y piso: quita el escalonado del raster en mantos de 49°
+    const smooth = (f) => {
+      const g = new Float32Array(f.length);
+      for (let pass = 0; pass < 2; pass++) {
+        const src = pass ? g.slice() : f, dst = pass ? f : g;
+        for (let ch = 0; ch < 4; ch++) for (let j = 0; j < T.ny; j++) for (let i = 0; i < T.nx; i++) {
+          const k = (j * T.nx + i) * 4 + ch, v = src[k];
+          if (!(v > T.zbase + 0.01)) { dst[k] = v; continue; }
+          let sum = 0, w = 0;
+          for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+            const ii = i + di, jj = j + dj; if (ii < 0 || jj < 0 || ii >= T.nx || jj >= T.ny) continue;
+            const q = src[(jj * T.nx + ii) * 4 + ch]; if (!(q > T.zbase + 0.01)) continue;
+            const ww = (di ? 1 : 2) * (dj ? 1 : 2); sum += q * ww; w += ww;
+          }
+          dst[k] = sum / w;
+        }
+      }
+    };
     for (let c = 0; c < T.capas; c++) {
       const f = new Float32Array(n * 4), h = new Uint16Array(n * 4);
-      for (let i = 0; i < n * 4; i++) {
-        const z = T.zbase + u[c * n * 4 + i] / T.scale;
-        f[i] = z; h[i] = THREE.DataUtils.toHalfFloat(z - 150);
-      }
+      for (let i = 0; i < n * 4; i++) f[i] = T.zbase + u[c * n * 4 + i] / T.scale;
+      smooth(f);
+      for (let i = 0; i < n * 4; i++) h[i] = THREE.DataUtils.toHalfFloat(f[i] - 150);
       this.seamData.push(f);
       const t = new THREE.DataTexture(h, T.nx, T.ny, THREE.RGBAFormat, THREE.HalfFloatType);
       t.minFilter = THREE.LinearFilter; t.magFilter = THREE.LinearFilter;
@@ -344,6 +434,9 @@ diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.10, 0.13, 0.16), cm);`);
   }
 
   afterState() {
+    this.gridAO(this.meshP.geometry, this.gP, this.curZ, [1, 2.5, 5, 9, 15, 24]);
+    this.updateRoad();
+    this.setUniform('uCur', this.state);
     this.syncMonthSolids();
     for (const L of this.finalLabels || []) L.visible = this.state === 6;
     this.drapeLines();
@@ -811,6 +904,119 @@ diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.10, 0.13, 0.16), cm);`);
     this.meshP.renderOrder = this.meshM.renderOrder = this.meshR.renderOrder = o < 0.999 ? 10 : 0;
     this.dirty = true;
   }
+  // oclusión ambiental por horizonte sobre el campo de alturas (8 direcciones)
+  gridAO(geo, g, Z, dists) {
+    const { nx, ny, dx } = g, ao = geo.attributes.aAO.array;
+    const dirs = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]].map(([a, b]) => { const l = Math.hypot(a, b); return [a / l, b / l]; });
+    const steps = dists.map((d) => d / dx);
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      const k = j * nx + i, z0 = Z[k];
+      if (Number.isNaN(z0)) { ao[k] = 1; continue; }
+      let occ = 0;
+      for (const [ux, uy] of dirs) {
+        let mx = 0;
+        for (let q = 0; q < steps.length; q++) {
+          const ii = Math.round(i + ux * steps[q]), jj = Math.round(j + uy * steps[q]);
+          if (ii < 0 || jj < 0 || ii >= nx || jj >= ny) break;
+          const z = Z[jj * nx + ii]; if (Number.isNaN(z)) continue;
+          const t = (z - z0) / dists[q]; if (t > mx) mx = t;
+        }
+        occ += mx / Math.sqrt(1 + mx * mx);
+      }
+      ao[k] = Math.max(0.42, 1 - 0.95 * occ / 8);
+    }
+    geo.attributes.aAO.needsUpdate = true;
+  }
+
+  // vía de la rampa: distancia al eje (canal R, 0–8 m) sobre la malla del pit, al doble de resolución
+  buildRoadTex() {
+    const P = this.meta.grids.pit, f = 2;
+    const nx = (P.nx - 1) * f + 1, ny = (P.ny - 1) * f + 1, dx = P.dx / f;
+    this.roadG = { nx, ny, dx, x0: P.x0, y0: P.y0 };
+    this.roadData = new Uint8Array(nx * ny * 4);
+    this.roadTex = new THREE.DataTexture(this.roadData, nx, ny, THREE.RGBAFormat);
+    this.roadTex.minFilter = THREE.LinearFilter; this.roadTex.magFilter = THREE.LinearFilter; this.roadTex.needsUpdate = true;
+    this.roadBox = new THREE.Vector4(P.x0 - dx / 2 - this.E0, this.N0 - (P.y0 - dx / 2), nx * dx, ny * dx);
+    const L = this.D.lineas;
+    this.roadLines = { 6: (L.pit_diseno.find((s) => s.n === 'EJE RAMPA') || {}).p };
+    for (const s of L.rampa_mes || []) if (s.m < 6) this.roadLines[s.m] = s.p;
+  }
+  updateRoad() {
+    const G = this.roadG, D = this.roadData, p = this.roadLines?.[this.state];
+    D.fill(0);
+    if (p) {
+      const R = 8, Zs = this.curZ, P = this.gP;
+      const best = new Float32Array(G.nx * G.ny).fill(1e9);
+      for (let i = 3; i < p.length; i += 3) {
+        const ax = p[i - 3] + this.E0, ay = this.N0 - p[i - 1], az = p[i - 2];
+        const bx = p[i] + this.E0, by = this.N0 - p[i + 2], bz = p[i + 1];
+        const i0 = Math.max(0, Math.floor((Math.min(ax, bx) - R - G.x0) / G.dx)), i1 = Math.min(G.nx - 1, Math.ceil((Math.max(ax, bx) + R - G.x0) / G.dx));
+        const j0 = Math.max(0, Math.floor((Math.min(ay, by) - R - G.y0) / G.dx)), j1 = Math.min(G.ny - 1, Math.ceil((Math.max(ay, by) + R - G.y0) / G.dx));
+        const vx = bx - ax, vy = by - ay, l2 = vx * vx + vy * vy || 1;
+        for (let jj = j0; jj <= j1; jj++) for (let ii = i0; ii <= i1; ii++) {
+          const E = G.x0 + ii * G.dx, N = G.y0 + jj * G.dx;
+          const t = Math.max(0, Math.min(1, ((E - ax) * vx + (N - ay) * vy) / l2));
+          const d = Math.hypot(E - ax - vx * t, N - ay - vy * t);
+          if (d > R) continue;
+          const zl = az + (bz - az) * t, zs = this.sampleGrid(P, Zs, E, N);
+          if (Math.abs(zs - zl) > 2.2) continue;
+          const k = jj * G.nx + ii; if (d < best[k]) best[k] = d;
+        }
+      }
+      for (let k = 0; k < best.length; k++) if (best[k] < R) { D[4 * k] = Math.round((best[k] / R) * 255); D[4 * k + 1] = 255; }
+    }
+    this.roadTex.needsUpdate = true; this.dirty = true;
+  }
+
+  // punto medio de la pared del pit donde aflora un manto (estado final)
+  seamWallPoint(id) {
+    const P = this.gP, Z = this.ZP[6], Z0 = this.ZP[0];
+    let sx = 0, sy = 0, sz = 0, n = 0;
+    for (let j = 0; j < P.ny; j += 2) for (let i = 0; i < P.nx; i += 2) {
+      const k = j * P.nx + i; if (Z0[k] - Z[k] < 1) continue;
+      const E = P.x0 + i * P.dx, N = P.y0 + j * P.dx;
+      if (this.seamAt(E, N, Z[k]) === id) { sx += E; sy += N; sz += Z[k]; n++; }
+    }
+    return n ? this.toLocal(sx / n, sy / n, sz / n) : null;
+  }
+
+  // modos de visualización: realista (gerencia), técnico (ingeniería), geológico
+  setMode(mode) {
+    this.mode = mode;
+    const real = mode === 'realista', geo = mode === 'geologico';
+    const { hemi, sun, fill } = this.lights;
+    const r = this.renderer;
+    if (real) {
+      hemi.color.set('#e6edf5'); hemi.groundColor.set('#6e6253'); hemi.intensity = 1.05;
+      sun.color.set('#fff2de'); sun.intensity = 2.7; sun.position.set(-360, 330, -270).add(new THREE.Vector3(0, 180, 0));
+      sun.target.position.set(0, 180, 0); sun.castShadow = true;
+      fill.intensity = 0.12;
+      r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.08;
+      this.scene.background = this.skyTex; this.scene.fog = this.fog;
+    } else {
+      hemi.color.set('#ffffff'); hemi.groundColor.set('#cfc8bc'); hemi.intensity = 1.55;
+      sun.color.set('#ffffff'); sun.intensity = 1.9; sun.position.set(-0.75, 1.05, -0.55); sun.target.position.set(0, 0, 0); sun.castShadow = false;
+      fill.intensity = 0.35;
+      r.toneMapping = THREE.NoToneMapping; r.toneMappingExposure = 1;
+      this.scene.background = null; this.scene.fog = null;
+    }
+    // límite del título: blanco y fino sobre la ortofoto en el modo realista
+    this.layers.titulo?.traverse((o) => { if (o.material?.isLineMaterial) { o.material.color.set(real ? '#f6f3ea' : '#16202a'); o.material.linewidth = real ? 1.6 : 2.0; } });
+    this.setUniform('uReal', real ? 1 : 0);
+    this.setUniform('uAO', real ? 1 : geo ? 0.55 : 0);
+    const T = this.seamTexT;
+    const cols = T.ids.map((id) => {
+      const eco = ['M80', 'M90', 'M100'].includes(id);
+      if (real) return new THREE.Color(eco ? '#1d1e21' : '#45423c');
+      if (geo) return new THREE.Color(this.seamColor[id] || '#555');
+      return new THREE.Color(eco ? '#2b3035' : '#858b91');
+    });
+    this.matP.userData.u.uSeamCol.value = cols;
+    this.setUniform('uRock', new THREE.Color(geo ? '#d6d1c8' : '#cdc5b8'));
+    for (const m of this.terrainMats) m.needsUpdate = true;
+    this.dirty = true;
+  }
+
   setUniform(name, v) { for (const m of this.terrainMats) m.userData.u[name].value = v; this.dirty = true; }
 
   setClip(plane) {

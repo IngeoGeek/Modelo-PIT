@@ -2,9 +2,9 @@
 import * as THREE from 'three';
 import { Line2 } from 'three/addons/lines/Line2.js';
 import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
-import { fmt } from './data.js?v=20261213c';
-import { icon } from './icons.js?v=20261213c';
-import { SEAM_ORDER } from './scene.js?v=20261213c';
+import { fmt } from './data.js?v=20261214a';
+import { icon } from './icons.js?v=20261214a';
+import { SEAM_ORDER } from './scene.js?v=20261214a';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -46,7 +46,7 @@ export class Tools {
       ['area', 'Área y volumen'],
       ['profile', 'Perfil o sección'],
     ];
-    const views = [['home', 'Vista general', 'general'], ['pit', 'Acercar al pit', 'pit'], ['north', 'Vista hacia PAD 1', 'pad1'], ['plane', 'Vista de vuelo', 'vuelo']];
+    const views = [['home', 'Vista general', 'general'], ['pit', 'Acercar al pit', 'pit'], ['north', 'Vista hacia PAD 1', 'pad1'], ['plane', 'Vista de vuelo', 'vuelo'], ['route', 'Recorrido técnico', 'tecnico']];
     $('#rail').innerHTML = `
       <div class="rail-group" role="toolbar" aria-label="Herramientas">
         ${tools.map(([k, t]) => `<button class="tool" data-tool="${k}" aria-pressed="${k === this.tool}" aria-label="${t}">${icon(k)}<span class="tip">${t}</span></button>`).join('')}
@@ -57,7 +57,7 @@ export class Tools {
       </div>`;
     $('#rail').querySelectorAll('[data-tool]').forEach((b) => (b.onclick = () => this.setTool(b.dataset.tool)));
     $('#rail').querySelector('[data-act=clear]').onclick = () => { this.clear(); this.hideIdentify(); };
-    $('#rail').querySelectorAll('[data-view]').forEach((b) => (b.onclick = () => (b.dataset.view === 'vuelo' ? this.onFlight?.() : this.S.viewPreset(b.dataset.view))));
+    $('#rail').querySelectorAll('[data-view]').forEach((b) => (b.onclick = () => (b.dataset.view === 'vuelo' || b.dataset.view === 'tecnico' ? this.onFlight?.(b.dataset.view) : this.S.viewPreset(b.dataset.view))));
   }
 
   setTool(t) {
