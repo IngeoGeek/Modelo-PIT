@@ -8,7 +8,7 @@ import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
-import { decodeGrid } from './data.js?v=20261214a';
+import { decodeGrid } from './data.js?v=20261214b';
 
 export const SEAM_ORDER = ['M80', 'M90', 'M95', 'M100', 'M109', 'M110', 'M115', 'M116', 'M117', 'M118', 'M119', 'M120'];
 
@@ -50,6 +50,10 @@ export class PitScene {
     this.controls.minDistance = 8;
     this.controls.maxDistance = 6000;
     this.controls.addEventListener('change', () => (this.dirty = true));
+    this.panMode = false;
+    this.applyMouse();
+    // la rueda presionada desplaza la vista (como en ArcGIS); evita el autodesplazamiento del navegador
+    r.domElement.addEventListener('mousedown', (e) => { if (e.button === 1) e.preventDefault(); });
 
     const hemi = new THREE.HemisphereLight(0xffffff, 0xcfc8bc, 1.55);
     this.scene.add(hemi);
@@ -822,8 +826,6 @@ diffuseColor.rgb *= mix(1.0, vAO, uAO);`);
       this.controls.enableRotate = false;
       this.controls.screenSpacePanning = true;
       this.controls.minZoom = 0.15; this.controls.maxZoom = 40;
-      this.controls.mouseButtons = { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN };
-      this.controls.touches = { ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_PAN };
     } else {
       const span = this.orthoHalf / this.ortho.zoom;
       const d = span / Math.tan(THREE.MathUtils.degToRad(this.persp.fov / 2));
@@ -834,6 +836,7 @@ diffuseColor.rgb *= mix(1.0, vAO, uAO);`);
       this.controls.minDistance = 8; this.controls.maxDistance = 6000;
       this.controls.screenSpacePanning = true;
     }
+    this.applyMouse();
     this.controls.enableDamping = true; this.controls.dampingFactor = 0.12;
     this.controls.target.copy(target);
     this.controls.addEventListener('change', () => (this.dirty = true));
@@ -979,6 +982,14 @@ diffuseColor.rgb *= mix(1.0, vAO, uAO);`);
     }
     return n ? this.toLocal(sx / n, sy / n, sz / n) : null;
   }
+
+  // botones del ratón: izquierdo gira (o desplaza con la mano), rueda presionada y derecho desplazan, rueda acerca
+  applyMouse() {
+    const c = this.controls, plan = this.isPlan(), hand = this.panMode || plan;
+    c.mouseButtons = { LEFT: hand ? THREE.MOUSE.PAN : THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.PAN, RIGHT: hand && !plan ? THREE.MOUSE.ROTATE : THREE.MOUSE.PAN };
+    c.touches = { ONE: hand ? THREE.TOUCH.PAN : THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
+  }
+  setPanMode(on) { this.panMode = !!on; this.applyMouse(); this.container.classList.toggle('pan-mode', this.panMode); }
 
   // modos de visualización: realista (gerencia), técnico (ingeniería), geológico
   setMode(mode) {

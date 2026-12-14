@@ -1,6 +1,6 @@
 // Vista de vuelo: recorrido de cámara sobre el Pit A y hacia PAD 1.
 import * as THREE from 'three';
-import { icon } from './icons.js?v=20261214a';
+import { icon } from './icons.js?v=20261214b';
 
 const $ = (s) => document.querySelector(s);
 

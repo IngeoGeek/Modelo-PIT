@@ -1,6 +1,6 @@
 // Paneles: secuencia, capas, volúmenes, gráficas, línea de tiempo y diálogo de datos.
-import { fmt } from './data.js?v=20261214a';
-import { icon } from './icons.js?v=20261214a';
+import { fmt } from './data.js?v=20261214b';
+import { icon } from './icons.js?v=20261214b';
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

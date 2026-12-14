@@ -2,9 +2,9 @@
 import * as THREE from 'three';
 import { Line2 } from 'three/addons/lines/Line2.js';
 import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
-import { fmt } from './data.js?v=20261214a';
-import { icon } from './icons.js?v=20261214a';
-import { SEAM_ORDER } from './scene.js?v=20261214a';
+import { fmt } from './data.js?v=20261214b';
+import { icon } from './icons.js?v=20261214b';
+import { SEAM_ORDER } from './scene.js?v=20261214b';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -52,15 +52,25 @@ export class Tools {
         ${tools.map(([k, t]) => `<button class="tool" data-tool="${k}" aria-pressed="${k === this.tool}" aria-label="${t}">${icon(k)}<span class="tip">${t}</span></button>`).join('')}
         <button class="tool" data-act="clear" aria-label="Borrar mediciones">${icon('clear')}<span class="tip">Borrar mediciones</span></button>
       </div>
+      <div class="rail-group" role="toolbar" aria-label="Navegación">
+        <button class="tool" data-act="pan" aria-pressed="false" aria-label="Mano: desplazar la vista">${icon('hand')}<span class="tip">Mano: desplazar la vista (H). También con la rueda presionada o con la barra espaciadora</span></button>
+      </div>
       <div class="rail-group" role="toolbar" aria-label="Vistas">
         ${views.map(([ic, t, k]) => `<button class="tool" data-view="${k}" aria-label="${t}">${icon(ic)}<span class="tip">${t}</span></button>`).join('')}
       </div>`;
     $('#rail').querySelectorAll('[data-tool]').forEach((b) => (b.onclick = () => this.setTool(b.dataset.tool)));
     $('#rail').querySelector('[data-act=clear]').onclick = () => { this.clear(); this.hideIdentify(); };
+    $('#rail').querySelector('[data-act=pan]').onclick = () => this.setPan(!this.S.panMode);
     $('#rail').querySelectorAll('[data-view]').forEach((b) => (b.onclick = () => (b.dataset.view === 'vuelo' || b.dataset.view === 'tecnico' ? this.onFlight?.(b.dataset.view) : this.S.viewPreset(b.dataset.view))));
   }
 
+  setPan(on) {
+    this.S.setPanMode(on);
+    $('#rail').querySelector('[data-act=pan]')?.setAttribute('aria-pressed', String(!!on));
+  }
+
   setTool(t) {
+    if (this.S.panMode && !this._spaceHand) this.setPan(false);
     if (this.tool === t && t !== 'identify') t = 'identify';
     this.clear();
     this.tool = t;
@@ -79,7 +89,7 @@ export class Tools {
       if (!down) return;
       const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
       const b = down.b; down = null;
-      if (moved > 5 || b !== 0) return;
+      if (moved > 5 || b !== 0 || this.S.panMode) return;
       this.onClick(this.ndc(e), e);
     });
     el.addEventListener('dblclick', (e) => { if (this.tool === 'area' && this.pts.length >= 3) { e.preventDefault(); this.finishArea(); } });
@@ -89,10 +99,15 @@ export class Tools {
       if (raf) return;
       raf = requestAnimationFrame(() => { raf = 0; this.onHover(this.ndc(last)); });
     });
+    window.addEventListener('keyup', (e) => { if (e.code === 'Space' && this._spaceHand) { this._spaceHand = false; this.setPan(false); } });
+    el.addEventListener('pointerdown', (e) => { if (e.button === 1 || this.S.panMode) el.classList.add('grabbing'); });
+    window.addEventListener('pointerup', () => el.classList.remove('grabbing'));
     el.addEventListener('pointerleave', () => { $('#coords').innerHTML = '<span class="idle">Pase el cursor sobre el modelo para ver E, N y cota</span>'; });
     window.addEventListener('keydown', (e) => {
       if (e.target.closest('input, textarea, dialog[open]')) return;
       if (e.key === 'Escape' && this.onEscape?.()) return;
+      if ((e.key === 'h' || e.key === 'H') && !e.ctrlKey && !e.metaKey) { this.setPan(!this.S.panMode); return; }
+      if (e.code === 'Space' && !e.repeat && !this.S.panMode) { e.preventDefault(); this._spaceHand = true; this.setPan(true); return; }
       if (e.key === 'Escape') { if (this.tool !== 'identify') this.setTool('identify'); else this.hideIdentify(); }
       if (e.key === 'Enter' && this.tool === 'area' && this.pts.length >= 3) this.finishArea();
       if (e.key === 'Backspace' && this.pts.length && !this.done) { this.pts.pop(); this.redraw(); }
